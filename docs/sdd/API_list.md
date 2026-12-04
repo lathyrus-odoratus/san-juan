@@ -39,6 +39,12 @@
 | GET | `/api/games/:gameId/result` | 取得終局結果與分數 |
 | GET | `/api/games/:gameId/log` | 取得完整行動記錄 |
 
+### 維運（Ops）
+
+| 方法 | 路徑 | 說明 |
+|------|------|------|
+| GET | `/api/health` | 健康檢查，回傳 `{ ok: true }`，不需登入；供 Dockerfile `HEALTHCHECK` 使用（Dokploy 依此判斷是否回滾）|
+
 ### 遊戲紀錄（History）
 
 > **[已決策 #2]** 無後端 DB，以下歷史對局 / 統計 API **延後實作**，暫不開發。
