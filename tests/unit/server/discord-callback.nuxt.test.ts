@@ -22,6 +22,7 @@ describe('exchangeDiscordCode (OAuth callback token exchange)', () => {
 
     expect(profile).toEqual({
       playerId: 'discord-1',
+      provider: 'discord',
       username: 'tester',
       avatar: 'avatar-hash'
     })
