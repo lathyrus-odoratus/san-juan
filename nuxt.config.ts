@@ -17,8 +17,10 @@ export default defineNuxtConfig({
     discordRedirectUri: '',
     sessionSecret: ''
   },
+  // Follow the system by default; users can switch in the header. The game table has a fixed
+  // light palette, so app/pages/game/[id].vue forces light mode with definePageMeta.
   colorMode: {
-  preference: 'light',
-  fallback: 'light'
-},
+    preference: 'system',
+    fallback: 'light'
+  },
 })

@@ -27,7 +27,7 @@ async function handleJoinRoom(code:string) {
 </script>
 
 <template>
-  <main>
+  <main class="py-6">
     <h1>Lobby</h1>
     <h2>公開房間列表</h2>
     <ul v-if="rooms.length > 0">
