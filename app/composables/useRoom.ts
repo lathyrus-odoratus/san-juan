@@ -90,7 +90,7 @@ export function useRoom(): UseRoomReturn {
       })
 
       $gameSocket.on('server:player_kicked', (payload) => {
-        if (payload.playerId === player.value?.discordId) {
+        if (payload.playerId === player.value?.playerId) {
           currentRoom.value = null
         }
       })

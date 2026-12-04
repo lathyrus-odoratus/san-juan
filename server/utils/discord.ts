@@ -38,7 +38,8 @@ export async function exchangeDiscordCode(
   })
 
   return {
-    discordId: discordUser.id,
+    playerId: discordUser.id,
+    provider: 'discord',
     username: discordUser.username,
     avatar: discordUser.avatar
   }

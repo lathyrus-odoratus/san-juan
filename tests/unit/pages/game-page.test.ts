@@ -18,7 +18,7 @@ vi.mock('#app/composables/router', () => ({
 }))
 
 vi.mock('~~/app/composables/useAuth', () => ({
-  useAuth: () => ({ player: ref({ discordId: VIEWER_ID, username: 'You', avatar: null }) })
+  useAuth: () => ({ player: ref({ playerId: VIEWER_ID, username: 'You', avatar: null }) })
 }))
 
 const game = {

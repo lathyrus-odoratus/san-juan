@@ -4,7 +4,7 @@ import type { GameSnapshot, PlayerState } from '~~/types/game'
 
 function player(buildings: string[], hand: string[] = [], goods: Record<string, string | null> = {}): PlayerState {
   return {
-    profile: { discordId: 'p1', username: 'Player', avatar: null },
+    profile: { playerId: 'p1', username: 'Player', avatar: null },
     hand,
     buildings,
     goods
@@ -47,7 +47,7 @@ describe('game scoring', () => {
   it('uses hand and goods count as the tie breaker', () => {
     const result = calculateGameResult(snapshot([
       player(['indigo_plant'], ['a', 'b'], { indigo_plant: 'good' }),
-      { ...player(['indigo_plant'], ['a']), profile: { discordId: 'p2', username: 'Player 2', avatar: null } }
+      { ...player(['indigo_plant'], ['a']), profile: { playerId: 'p2', username: 'Player 2', avatar: null } }
     ]))
 
     expect(result.winner).toBe('p1')

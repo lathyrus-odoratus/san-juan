@@ -2,10 +2,10 @@ import { useGameEngine } from '~~/app/composables/useGameEngine'
 import type { GameSnapshot, Role } from '~~/types/game'
 import type { PlayerProfile } from '~~/types/player'
 
-export function player(discordId: string): PlayerProfile {
+export function player(playerId: string): PlayerProfile {
   return {
-    discordId,
-    username: `player-${discordId}`,
+    playerId,
+    username: `player-${playerId}`,
     avatar: null
   }
 }
@@ -50,7 +50,7 @@ export function hostState(state: GameSnapshot): NonNullable<GameSnapshot['player
 }
 
 export function playerState(state: GameSnapshot, playerId: string): NonNullable<GameSnapshot['players'][number]> {
-  const player = state.players.find(playerState => playerState.profile.discordId === playerId)
+  const player = state.players.find(playerState => playerState.profile.playerId === playerId)
   if (!player) {
     throw new Error(`${playerId} not found`)
   }

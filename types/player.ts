@@ -1,10 +1,9 @@
-// Player identity types (Discord profile)
-
-/**
- * Minimal player identity obtained from Discord OAuth2 (`identify` scope).
- */
+/** Shared player profile for Discord and nickname sign-ins. */
 export interface PlayerProfile {
-  discordId: string
+  /** Unique player identifier used by rooms and games. */
+  playerId: string
+  provider: 'discord' | 'guest'
+  /** Display name from Discord or the nickname entered by the player. */
   username: string
-  avatar: string | null // 頭像
+  avatar: string | null
 }

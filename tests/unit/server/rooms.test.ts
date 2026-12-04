@@ -12,10 +12,10 @@ import {
   startRoom
 } from '~~/server/utils/roomStore'
 
-function player(discordId: string): PlayerProfile {
+function player(playerId: string): PlayerProfile {
   return {
-    discordId,
-    username: `player-${discordId}`,
+    playerId,
+    username: `player-${playerId}`,
     avatar: null
   }
 }
@@ -34,7 +34,7 @@ describe('roomStore', () => {
     expect(room.hostPlayerId).toBe('host')
     expect(room.players).toEqual([
       expect.objectContaining({
-        discordId: 'host',
+        playerId: 'host',
         isHost: true,
         isReady: true
       })
@@ -100,7 +100,7 @@ describe('roomStore', () => {
     const room = createRoomForPlayer(host, { visibility: 'public' })
     joinRoom(room.roomId, guest)
 
-    expect(() => kickPlayer(room.roomId, host.discordId, guest)).toThrow('HOST_ONLY')
+    expect(() => kickPlayer(room.roomId, host.playerId, guest)).toThrow('HOST_ONLY')
     expect(() => startRoom(room.roomId, guest)).toThrow('HOST_ONLY')
   })
 
@@ -110,9 +110,9 @@ describe('roomStore', () => {
     const room = createRoomForPlayer(host, { visibility: 'public' })
     joinRoom(room.roomId, guest)
 
-    const updatedRoom = kickPlayer(room.roomId, guest.discordId, host)
+    const updatedRoom = kickPlayer(room.roomId, guest.playerId, host)
 
-    expect(updatedRoom.players.map(roomPlayer => roomPlayer.discordId)).toEqual(['host'])
+    expect(updatedRoom.players.map(roomPlayer => roomPlayer.playerId)).toEqual(['host'])
   })
 
   it('removes non-host players when they leave', () => {
@@ -124,7 +124,7 @@ describe('roomStore', () => {
     const updatedRoom = leaveRoom(room.roomId, guest)
 
     expect(updatedRoom.status).toBe('waiting')
-    expect(updatedRoom.players.map(roomPlayer => roomPlayer.discordId)).toEqual([host.discordId])
+    expect(updatedRoom.players.map(roomPlayer => roomPlayer.playerId)).toEqual([host.playerId])
   })
 
   it('closes the room when the host leaves', () => {

@@ -67,7 +67,7 @@ function requireRoom(roomIdOrCode: string): Room {
 }
 
 function requireRoomHost(room: Room, player: PlayerProfile): void {
-  if (room.hostPlayerId !== player.discordId) {
+  if (room.hostPlayerId !== player.playerId) {
     throw createError({ statusCode: 403, statusMessage: 'HOST_ONLY' })
   }
 }
@@ -95,7 +95,7 @@ export function createRoomForPlayer(player: PlayerProfile, request: Partial<Crea
     roomId: createId('room'),
     roomCode: createRoomCode(),
     gameId: null,
-    hostPlayerId: player.discordId,
+    hostPlayerId: player.playerId,
     visibility: normalizeVisibility(request.visibility),
     status: 'waiting',
     players: [toRoomPlayer(player, true)],
@@ -119,7 +119,7 @@ export function joinRoom(roomIdOrCode: string, player: PlayerProfile): Room {
     throw createError({ statusCode: 409, statusMessage: 'ROOM_NOT_JOINABLE' })
   }
 
-  if (room.players.some(roomPlayer => roomPlayer.discordId === player.discordId)) {
+  if (room.players.some(roomPlayer => roomPlayer.playerId === player.playerId)) {
     return cloneRoom(room)
   }
 
@@ -136,11 +136,11 @@ export function joinRoom(roomIdOrCode: string, player: PlayerProfile): Room {
 export function leaveRoom(roomIdOrCode: string, player: PlayerProfile): Room {
   const room = requireRoom(roomIdOrCode)
 
-  if (!room.players.some(roomPlayer => roomPlayer.discordId === player.discordId)) {
+  if (!room.players.some(roomPlayer => roomPlayer.playerId === player.playerId)) {
     throw createError({ statusCode: 403, statusMessage: 'NOT_IN_ROOM' })
   }
 
-  if (room.hostPlayerId === player.discordId) {
+  if (room.hostPlayerId === player.playerId) {
     return cloneRoom(touchRoom({
       ...room,
       status: 'closed',
@@ -150,21 +150,21 @@ export function leaveRoom(roomIdOrCode: string, player: PlayerProfile): Room {
 
   return cloneRoom(touchRoom({
     ...room,
-    players: room.players.filter(roomPlayer => roomPlayer.discordId !== player.discordId)
+    players: room.players.filter(roomPlayer => roomPlayer.playerId !== player.playerId)
   }))
 }
 
 export function setPlayerReady(roomIdOrCode: string, player: PlayerProfile, request: ReadyRoomRequest = {}): Room {
   const room = requireRoom(roomIdOrCode)
 
-  if (!room.players.some(roomPlayer => roomPlayer.discordId === player.discordId)) {
+  if (!room.players.some(roomPlayer => roomPlayer.playerId === player.playerId)) {
     throw createError({ statusCode: 403, statusMessage: 'NOT_IN_ROOM' })
   }
 
   return cloneRoom(touchRoom({
     ...room,
     players: room.players.map((roomPlayer) => {
-      if (roomPlayer.discordId !== player.discordId) {
+      if (roomPlayer.playerId !== player.playerId) {
         return roomPlayer
       }
 
@@ -184,13 +184,13 @@ export function kickPlayer(roomIdOrCode: string, playerId: string, host: PlayerP
     throw createError({ statusCode: 400, statusMessage: 'CANNOT_KICK_HOST' })
   }
 
-  if (!room.players.some(roomPlayer => roomPlayer.discordId === playerId)) {
+  if (!room.players.some(roomPlayer => roomPlayer.playerId === playerId)) {
     throw createError({ statusCode: 404, statusMessage: 'PLAYER_NOT_FOUND' })
   }
 
   return cloneRoom(touchRoom({
     ...room,
-    players: room.players.filter(roomPlayer => roomPlayer.discordId !== playerId)
+    players: room.players.filter(roomPlayer => roomPlayer.playerId !== playerId)
   }))
 }
 

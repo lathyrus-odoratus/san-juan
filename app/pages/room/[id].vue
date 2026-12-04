@@ -16,7 +16,7 @@ const chatInput = ref('')
 const players = computed(() => currentRoom.value?.players ?? [])
 const maxPlayers = computed(() => currentRoom.value?.maxPlayers ?? 4)
 const emptySlotCount = computed(() => Math.max(maxPlayers.value - players.value.length, 0))
-const me = computed(() => players.value.find(roomPlayer => roomPlayer.discordId === player.value?.discordId) ?? null)
+const me = computed(() => players.value.find(roomPlayer => roomPlayer.playerId === player.value?.playerId) ?? null)
 const isHost = computed(() => me.value?.isHost === true)
 const isReady = computed(() => me.value?.isReady === true)
 const isRoomFull = computed(() => players.value.length === maxPlayers.value)
@@ -134,7 +134,7 @@ function handleSendMessage(): void {
         <ul class="grid grid-cols-2 gap-3 mt-2">
           <li
             v-for="roomPlayer in players"
-            :key="roomPlayer.discordId"
+            :key="roomPlayer.playerId"
             class="list-none p-3 border"
           >
             <p>{{ roomPlayer.username }}</p>
@@ -143,7 +143,7 @@ function handleSendMessage(): void {
             <button
               v-if="isHost && !roomPlayer.isHost"
               class="btn"
-              @click="handleKickPlayer(roomPlayer.discordId)"
+              @click="handleKickPlayer(roomPlayer.playerId)"
             >
               踢出
             </button>

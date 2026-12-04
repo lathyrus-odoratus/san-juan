@@ -43,7 +43,7 @@ const isActionable = computed(() => prompt.value.type in PROMPT_LABELS)
 const viewer = computed(() => findPlayer(props.snapshot, props.viewerId))
 const slots = computed(() => viewer.value ? getBuildingSlots(viewer.value) : [])
 const playerNamesById = computed(() => Object.fromEntries(
-  props.snapshot.players.map(player => [player.profile.discordId, player.profile.username])
+  props.snapshot.players.map(player => [player.profile.playerId, player.profile.username])
 ))
 
 // A new decision always reopens the modal, even if the previous one was hidden.

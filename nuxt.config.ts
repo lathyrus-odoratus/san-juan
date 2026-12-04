@@ -10,11 +10,15 @@ export default defineNuxtConfig({
     ],
   },
   css: ['./app/assets/css/main.css'],
-  modules: ['@nuxt/eslint', '@nuxt/test-utils/module'],
+  modules: ['@nuxt/eslint', '@nuxt/test-utils/module','@nuxt/ui'],
   runtimeConfig: {
     discordClientId: '',
     discordClientSecret: '',
     discordRedirectUri: '',
     sessionSecret: ''
-  }
+  },
+  colorMode: {
+  preference: 'light',
+  fallback: 'light'
+},
 })

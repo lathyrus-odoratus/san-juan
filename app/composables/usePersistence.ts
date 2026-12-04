@@ -166,7 +166,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isValidPlayerState(value: unknown): boolean {
   if (!isRecord(value) || !isRecord(value.profile)) return false
-  return typeof value.profile.discordId === 'string'
+  return typeof value.profile.playerId === 'string'
     && typeof value.profile.username === 'string'
     && Array.isArray(value.hand)
     && Array.isArray(value.buildings)

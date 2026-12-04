@@ -17,7 +17,7 @@ export function getAuthSessionConfig(event: H3Event): SessionConfig {
 
 export async function getAuthSession(event: H3Event): Promise<PlayerProfile | null> {
   const session = await getSession<PlayerProfile>(event, getAuthSessionConfig(event))
-  return session.data?.discordId ? session.data : null
+  return session.data?.playerId ? session.data : null
 }
 
 export async function requireAuthSession(event: H3Event): Promise<PlayerProfile> {
@@ -41,5 +41,5 @@ export async function getAuthSessionFromRequest(request: IncomingMessage): Promi
     cookie: { sameSite: 'lax' }
   })
 
-  return session.data?.discordId ? session.data : null
+  return session.data?.playerId ? session.data : null
 }

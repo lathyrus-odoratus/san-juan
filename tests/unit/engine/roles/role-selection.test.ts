@@ -3,10 +3,10 @@ import { useGameEngine } from '~~/app/composables/useGameEngine'
 import type { Role } from '~~/types/game'
 import type { PlayerProfile } from '~~/types/player'
 
-function player(discordId: string): PlayerProfile {
+function player(playerId: string): PlayerProfile {
   return {
-    discordId,
-    username: `player-${discordId}`,
+    playerId,
+    username: `player-${playerId}`,
     avatar: null
   }
 }

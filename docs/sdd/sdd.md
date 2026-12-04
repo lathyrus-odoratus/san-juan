@@ -45,7 +45,7 @@ Software Design Document (SDD) v0.1
 ## 5. 功能需求（V0.1）
 ## 5.1 身份與登入
 - 使用 Discord OAuth2 登入。
-- 取得並保存最小身份資訊：`discordId`, `username`, `avatar`.
+- 取得並保存最小身份資訊：`playerId`, `username`, `avatar`.
 - 可登出並清除本地快取身份。
 
 ## 5.2 房間與對局管理

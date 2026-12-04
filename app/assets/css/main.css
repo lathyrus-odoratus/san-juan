@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@nuxt/ui";
 
 .container {
     margin-left: auto;
@@ -7,9 +8,9 @@
     padding-right: 5%;
 }
 
-* {
+/* * {
     @apply outline bg-blue-50
-}
+} */
 
 .btn {
     @apply outline bg-blue-50 p-1 rounded 

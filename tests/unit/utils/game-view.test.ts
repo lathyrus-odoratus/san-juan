@@ -4,7 +4,7 @@ import { createTableSnapshot, VIEWER_ID } from '../fixtures/gameSnapshot'
 
 describe('gameView', () => {
   it('rotates seats so the viewer comes first, keeping clockwise order', () => {
-    const seats = getSeatOrder(createTableSnapshot(), 'bob').map(seat => seat.profile.discordId)
+    const seats = getSeatOrder(createTableSnapshot(), 'bob').map(seat => seat.profile.playerId)
 
     expect(seats).toEqual(['bob', 'carol', 'you', 'alice'])
   })

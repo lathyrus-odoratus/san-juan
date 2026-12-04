@@ -16,7 +16,7 @@ const persistence = usePersistence()
 const gameId = computed(() => route.params.id as string)
 const game = useGame(gameId)
 const { snapshot, log, result, loadError, actionError, isLoading } = game
-const viewerId = computed(() => player.value?.discordId ?? '')
+const viewerId = computed(() => player.value?.playerId ?? '')
 const isLeaveConfirmOpen = ref(false)
 const isSettingsOpen = ref(false)
 const isResultOpen = ref(true)

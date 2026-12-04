@@ -85,7 +85,7 @@ export function resolveSendMessage(
 
   try {
     const room = getRoom(roomId)
-    if (!room.players.some(roomPlayer => roomPlayer.discordId === sender.discordId)) {
+    if (!room.players.some(roomPlayer => roomPlayer.playerId === sender.playerId)) {
       return {
         type: 'error',
         error: {
@@ -99,7 +99,7 @@ export function resolveSendMessage(
       type: 'chat_message',
       roomId,
       message: {
-        playerId: sender.discordId,
+        playerId: sender.playerId,
         username: sender.username,
         content: trimmedContent,
         sentAt: Date.now()
@@ -133,11 +133,11 @@ export function resolveGameAction(
   }
 
   try {
-    const snapshot = dispatchGameActionForPlayer(gameId, sender, createAction(sender.discordId))
+    const snapshot = dispatchGameActionForPlayer(gameId, sender, createAction(sender.playerId))
     return {
       type: 'action_performed',
       gameId,
-      playerId: sender.discordId,
+      playerId: sender.playerId,
       snapshot
     }
   }

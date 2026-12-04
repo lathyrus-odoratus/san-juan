@@ -4,10 +4,10 @@ import { clearGameStoreForTest, createGameForRoom, dispatchGameActionForPlayer, 
 import { clearRoomStoreForTest, createRoomForPlayer, joinRoom, setPlayerReady, startRoom, assignRoomGame } from '~~/server/utils/roomStore'
 import { startGameForRoom } from '~~/server/utils/gameLifecycle'
 
-function player(discordId: string): PlayerProfile {
+function player(playerId: string): PlayerProfile {
   return {
-    discordId,
-    username: `player-${discordId}`,
+    playerId,
+    username: `player-${playerId}`,
     avatar: null
   }
 }
@@ -49,7 +49,7 @@ describe('gameStore', () => {
       priceCard: null,
       pendingTrades: []
     }))
-    expect(snapshot.players.map(gamePlayer => gamePlayer.profile.discordId)).toEqual([
+    expect(snapshot.players.map(gamePlayer => gamePlayer.profile.playerId)).toEqual([
       'host',
       'p1',
       'p2',
@@ -80,7 +80,7 @@ describe('gameStore', () => {
       isGameOver: false,
       winner: null,
       players: snapshot.players.map(gamePlayer => ({
-        playerId: gamePlayer.profile.discordId,
+        playerId: gamePlayer.profile.playerId,
         username: gamePlayer.profile.username,
         score: 1,
         isWinner: false

@@ -67,7 +67,7 @@ export function createGameForRoom(room: Room): GameSnapshot {
   const timestamp = now()
   const engine = useGameEngine()
   const snapshot = engine.createGame(room.roomId, room.players.map(roomPlayer => ({
-    discordId: roomPlayer.discordId,
+    playerId: roomPlayer.playerId,
     username: roomPlayer.username,
     avatar: roomPlayer.avatar
   })))
@@ -85,11 +85,11 @@ export function createGameForRoom(room: Room): GameSnapshot {
       id: createId('log'),
       gameId: snapshot.gameId,
       type: 'GAME_CREATED',
-      message: `遊戲開始，總督：${room.players.find(player => player.discordId === room.hostPlayerId)?.username ?? room.hostPlayerId}`,
+      message: `遊戲開始，總督：${room.players.find(player => player.playerId === room.hostPlayerId)?.username ?? room.hostPlayerId}`,
       createdAt: timestamp,
       payload: {
         roomId: room.roomId,
-        playerIds: room.players.map(player => player.discordId)
+        playerIds: room.players.map(player => player.playerId)
       }
     }]
   })
@@ -119,7 +119,7 @@ export function dispatchGameActionForPlayer(gameId: string, player: PlayerProfil
   const record = requireGameRecord(gameId)
   assertGameAccess(record.snapshot, player)
 
-  if (action.playerId !== player.discordId) {
+  if (action.playerId !== player.playerId) {
     throw createError({ statusCode: 403, statusMessage: 'GAME_ACTION_PLAYER_MISMATCH' })
   }
 
@@ -148,7 +148,7 @@ export function dispatchGameActionForPlayer(gameId: string, player: PlayerProfil
 }
 
 export function assertGameAccess(snapshot: GameSnapshot, player: PlayerProfile): void {
-  if (!snapshot.players.some(gamePlayer => gamePlayer.profile.discordId === player.discordId)) {
+  if (!snapshot.players.some(gamePlayer => gamePlayer.profile.playerId === player.playerId)) {
     throw createError({ statusCode: 403, statusMessage: 'GAME_ACCESS_DENIED' })
   }
 }
@@ -169,7 +169,7 @@ function createLogEntry(snapshot: GameSnapshot, type: string, message: string, p
 }
 
 function getPlayerName(snapshot: GameSnapshot, playerId: string): string {
-  return snapshot.players.find(player => player.profile.discordId === playerId)?.profile.username ?? playerId
+  return snapshot.players.find(player => player.profile.playerId === playerId)?.profile.username ?? playerId
 }
 
 function createActionLogMessage(snapshot: GameSnapshot, action: GameAction): string {
@@ -208,7 +208,7 @@ function createTransitionLogEntries(previous: GameSnapshot, next: GameSnapshot):
   if (previous.turnState.selectedRole === 'Trader' && next.turnState.selectedRole !== 'Trader') {
     const gains = next.players
       .map((player) => {
-        const before = previous.players.find(candidate => candidate.profile.discordId === player.profile.discordId)
+        const before = previous.players.find(candidate => candidate.profile.playerId === player.profile.playerId)
         const gained = player.hand.length - (before?.hand.length ?? player.hand.length)
         return gained > 0 ? `${player.profile.username} +${gained}` : null
       })

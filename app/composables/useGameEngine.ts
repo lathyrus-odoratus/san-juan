@@ -130,7 +130,7 @@ function applyGameAction(state: GameSnapshot, action: GameAction): GameSnapshot 
 
 export function calculateGameResult(snapshot: GameSnapshot): GameResult {
   const players = snapshot.players.map((player): GameResultPlayer => ({
-    playerId: player.profile.discordId,
+    playerId: player.profile.playerId,
     username: player.profile.username,
     score: calculatePlayerScore(player),
     isWinner: false
@@ -260,15 +260,15 @@ function createInitialGame(seed: string, players: PlayerProfile[]): GameSnapshot
     schemaVersion: 1,
     gameId: createDeterministicId('game', seed),
     roomId: '',
-    hostPlayerId: players[0]?.discordId ?? '',
+    hostPlayerId: players[0]?.playerId ?? '',
     players: gamePlayers,
     deckState: deck,
     discardState: [],
     priceDeck,
     turnState: {
       round: 1,
-      governorPlayerId: gamePlayers[0]?.profile.discordId ?? '',
-      activePlayerId: gamePlayers[0]?.profile.discordId ?? '',
+      governorPlayerId: gamePlayers[0]?.profile.playerId ?? '',
+      activePlayerId: gamePlayers[0]?.profile.playerId ?? '',
       actionPlayerId: null,
       selectedRole: null,
       selectedRoles: [],
@@ -429,8 +429,8 @@ function resolveRoundEnd(state: GameSnapshot, updatedAt: number): GameSnapshot {
 
   if (playerOverLimit) {
     nextState.phase = 'ROUND_END_CHECK'
-    nextState.turnState.activePlayerId = playerOverLimit.profile.discordId
-    nextState.turnState.actionPlayerId = playerOverLimit.profile.discordId
+    nextState.turnState.activePlayerId = playerOverLimit.profile.playerId
+    nextState.turnState.actionPlayerId = playerOverLimit.profile.playerId
     nextState.updatedAt = updatedAt
     return nextState
   }
@@ -595,7 +595,7 @@ function getHandLimit(player: PlayerState): number {
 }
 
 function getNextPlayerId(state: GameSnapshot, playerId: string): string {
-  const playerIds = state.players.map(player => player.profile.discordId)
+  const playerIds = state.players.map(player => player.profile.playerId)
   const playerIndex = playerIds.indexOf(playerId)
   if (playerIndex === -1) {
     throw new Error('PLAYER_NOT_FOUND')
@@ -605,7 +605,7 @@ function getNextPlayerId(state: GameSnapshot, playerId: string): string {
 }
 
 function findPlayer(state: GameSnapshot, playerId: string): PlayerState | null {
-  return state.players.find(player => player.profile.discordId === playerId) ?? null
+  return state.players.find(player => player.profile.playerId === playerId) ?? null
 }
 
 function requirePlayer(state: GameSnapshot, playerId: string): PlayerState {
@@ -670,7 +670,7 @@ function assertNever(value: never): never {
 }
 
 function getNextRoleSelectorPlayerId(state: GameSnapshot): string {
-  const playerIds = state.players.map(player => player.profile.discordId)
+  const playerIds = state.players.map(player => player.profile.playerId)
   const governorIndex = playerIds.indexOf(state.turnState.governorPlayerId)
   if (governorIndex === -1) {
     throw new Error('GOVERNOR_NOT_FOUND')
@@ -688,7 +688,7 @@ function getNextRoleSelectorPlayerId(state: GameSnapshot): string {
 }
 
 function hasPlayer(state: GameSnapshot, playerId: string): boolean {
-  return state.players.some(player => player.profile.discordId === playerId)
+  return state.players.some(player => player.profile.playerId === playerId)
 }
 
 function createDeck(): string[] {

@@ -4,10 +4,10 @@ import { resolveGameAction, resolveJoinRoom, resolveSelectRole, resolveSendMessa
 import { clearGameStoreForTest, createGameForRoom, getGameLog } from '~~/server/utils/gameStore'
 import { clearRoomStoreForTest, createRoomForPlayer, joinRoom, setPlayerReady, startRoom } from '~~/server/utils/roomStore'
 
-function player(discordId: string): PlayerProfile {
+function player(playerId: string): PlayerProfile {
   return {
-    discordId,
-    username: `player-${discordId}`,
+    playerId,
+    username: `player-${playerId}`,
     avatar: null
   }
 }

@@ -31,13 +31,13 @@ const opponents = computed(() => [
 ].filter((seat): seat is { player: PlayerState; area: string; label: string } => seat.player !== null))
 
 function isGovernor(player: PlayerState): boolean {
-  return player.profile.discordId === props.snapshot.turnState.governorPlayerId
+  return player.profile.playerId === props.snapshot.turnState.governorPlayerId
 }
 
 function isActive(player: PlayerState): boolean {
   const { phase, turnState } = props.snapshot
   const activeId = phase === 'ROUND_ROLE_SELECTION' ? turnState.activePlayerId : turnState.actionPlayerId
-  return player.profile.discordId === activeId
+  return player.profile.playerId === activeId
 }
 
 function getCardDetail(cardId: string): string {
@@ -55,13 +55,13 @@ function getCardDetail(cardId: string): string {
   <section class="game-table" aria-label="遊戲桌面">
     <GamePlayerPanel
       v-for="seat in opponents"
-      :key="seat.player.profile.discordId"
+      :key="seat.player.profile.playerId"
       :class="`game-table__seat--${seat.area}`"
       :aria-label="seat.label"
       :player="seat.player"
       :is-governor="isGovernor(seat.player)"
       :is-active="isActive(seat.player)"
-      :selected-role="roleByPlayerId.get(seat.player.profile.discordId) ?? null"
+      :selected-role="roleByPlayerId.get(seat.player.profile.playerId) ?? null"
       :show-details="playerInfoMode === 'always'"
     />
 
@@ -83,7 +83,7 @@ function getCardDetail(cardId: string): string {
         <strong>{{ turnDescription }}</strong>
         <ul v-if="snapshot.turnState.selectedRoles.length > 0" class="center-zone__roles">
           <li v-for="selected in snapshot.turnState.selectedRoles" :key="selected.role">
-            {{ ROLE_NAMES_ZH[selected.role] }}：{{ snapshot.players.find(player => player.profile.discordId === selected.playerId)?.profile.username }}
+            {{ ROLE_NAMES_ZH[selected.role] }}：{{ snapshot.players.find(player => player.profile.playerId === selected.playerId)?.profile.username }}
           </li>
         </ul>
       </div>
@@ -111,7 +111,7 @@ function getCardDetail(cardId: string): string {
         <p class="self-panel__status">
           <span v-if="isGovernor(ownPlayer)">Governor</span>
           <span v-if="isActive(ownPlayer)">Active</span>
-          <span v-if="roleByPlayerId.get(ownPlayer.profile.discordId)">{{ ROLE_NAMES_ZH[roleByPlayerId.get(ownPlayer.profile.discordId)!] }}</span>
+          <span v-if="roleByPlayerId.get(ownPlayer.profile.playerId)">{{ ROLE_NAMES_ZH[roleByPlayerId.get(ownPlayer.profile.playerId)!] }}</span>
           <span>手牌 {{ ownPlayer.hand.length }}</span>
           <span>建築 {{ ownPlayer.buildings.length }}/12</span>
         </p>

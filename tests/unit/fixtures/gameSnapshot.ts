@@ -5,10 +5,10 @@ import type { PlayerProfile } from '~~/types/player'
 export const VIEWER_ID = 'you'
 
 const PROFILES: PlayerProfile[] = [
-  { discordId: 'you', username: 'You', avatar: null },
-  { discordId: 'alice', username: 'Alice', avatar: null },
-  { discordId: 'bob', username: 'Bob', avatar: null },
-  { discordId: 'carol', username: 'Carol', avatar: null }
+  { playerId: 'you', username: 'You', avatar: null },
+  { playerId: 'alice', username: 'Alice', avatar: null },
+  { playerId: 'bob', username: 'Bob', avatar: null },
+  { playerId: 'carol', username: 'Carol', avatar: null }
 ]
 
 /**

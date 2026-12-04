@@ -21,7 +21,7 @@ describe('exchangeDiscordCode (OAuth callback token exchange)', () => {
     const profile = await exchangeDiscordCode('valid-code', credentials)
 
     expect(profile).toEqual({
-      discordId: 'discord-1',
+      playerId: 'discord-1',
       username: 'tester',
       avatar: 'avatar-hash'
     })

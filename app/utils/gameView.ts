@@ -25,14 +25,14 @@ export interface BuildingSlot {
 }
 
 export function findPlayer(snapshot: GameSnapshot, playerId: string): PlayerState | null {
-  return snapshot.players.find(player => player.profile.discordId === playerId) ?? null
+  return snapshot.players.find(player => player.profile.playerId === playerId) ?? null
 }
 
 /**
  * Players in clockwise order starting with the viewer, so the viewer always sits at the bottom.
  */
 export function getSeatOrder(snapshot: GameSnapshot, viewerId: string): PlayerState[] {
-  const viewerIndex = snapshot.players.findIndex(player => player.profile.discordId === viewerId)
+  const viewerIndex = snapshot.players.findIndex(player => player.profile.playerId === viewerId)
   if (viewerIndex === -1) {
     return [...snapshot.players]
   }
