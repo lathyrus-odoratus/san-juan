@@ -6,6 +6,12 @@ import type { PlayerProfile } from '~~/types/player'
 
 const SESSION_COOKIE_NAME = 'sj_session'
 
+/**
+ * 建立登入流程共用的 H3 session cookie 設定。
+ *
+ * @param event 用來讀取伺服器執行階段設定的 HTTP 請求事件。
+ * @returns 讀寫 session 所需的密鑰、cookie 名稱與選項。
+ */
 export function getAuthSessionConfig(event: H3Event): SessionConfig {
   const config = useRuntimeConfig(event)
   return {
