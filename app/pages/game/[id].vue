@@ -8,6 +8,9 @@ import { createDefaultSettings, PERSISTENCE_KEYS, usePersistence, type PlayerSet
 import { describeTurn } from '~~/app/utils/gameView'
 
 // Game table page: loads the server-authoritative game and routes player choices back to it.
+// The table components use a fixed light palette, so this page stays light even in dark mode.
+definePageMeta({ colorMode: 'light' })
+
 const route = useRoute()
 const router = useRouter()
 const { player } = useAuth()

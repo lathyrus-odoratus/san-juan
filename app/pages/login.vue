@@ -54,7 +54,7 @@ async function submitNickname(event: FormSubmitEvent<{ nickname: string }>): Pro
 </script>
 
 <template>
-  <main>
+  <main class="py-6">
     <UPageCard>
       <UAuthForm
         title="登入聖胡安"

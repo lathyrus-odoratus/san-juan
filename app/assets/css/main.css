@@ -13,7 +13,7 @@
 } */
 
 .btn {
-    @apply outline bg-blue-50 p-1 rounded 
+    @apply outline bg-blue-50 p-1 rounded dark:bg-blue-950
 }
 
 h1 {
