@@ -7,12 +7,14 @@ import type { GameLogEntry, GameResult, GameSnapshot } from '~~/types/game'
 import { createTableSnapshot, VIEWER_ID } from '../fixtures/gameSnapshot'
 
 const push = vi.fn()
+const { navigateTo } = vi.hoisted(() => ({ navigateTo: vi.fn() }))
 const route = {
   params: { id: 'game-123' },
   query: {} as Record<string, string>
 }
 
 vi.mock('#app/composables/router', () => ({
+  navigateTo,
   useRoute: () => route,
   useRouter: () => ({ push })
 }))
@@ -49,6 +51,7 @@ async function clickButton(wrapper: ReturnType<typeof mount>, text: string): Pro
 describe('game page', () => {
   beforeEach(() => {
     push.mockReset()
+    navigateTo.mockReset()
     route.query = {}
     game.snapshot.value = createTableSnapshot()
     game.log.value = []
@@ -66,6 +69,7 @@ describe('game page', () => {
     await clickButton(wrapper, '離開遊戲')
 
     expect(wrapper.text()).toContain('確認離開遊戲？')
+    expect(navigateTo).not.toHaveBeenCalled()
   })
 
   it('stays on the game page when canceling leave', async () => {
@@ -76,15 +80,16 @@ describe('game page', () => {
 
     expect(wrapper.text()).not.toContain('確認離開遊戲？')
     expect(push).not.toHaveBeenCalled()
+    expect(navigateTo).not.toHaveBeenCalled()
   })
 
-  it('returns to the game room when confirming leave', async () => {
+  it('returns to the lobby when confirming leave from an active game', async () => {
     const wrapper = mount(GamePage)
 
     await clickButton(wrapper, '離開遊戲')
     await clickButton(wrapper, '確認離開')
 
-    expect(push).toHaveBeenCalledWith('/room/room-123')
+    expect(navigateTo).toHaveBeenCalledExactlyOnceWith('/lobby')
   })
 
   it('returns to lobby when the game could not be loaded', async () => {
@@ -95,7 +100,7 @@ describe('game page', () => {
     await clickButton(wrapper, '離開遊戲')
     await clickButton(wrapper, '確認離開')
 
-    expect(push).toHaveBeenCalledWith('/lobby')
+    expect(navigateTo).toHaveBeenCalledExactlyOnceWith('/lobby')
   })
 
   it('explains a missing game and links back to the lobby', () => {

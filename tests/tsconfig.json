@@ -8,7 +8,10 @@
     "strict": true,
     "skipLibCheck": true,
     "types": ["node"],
+    "paths": {
+      "~~/*": ["../*"]
+    },
     "noEmit": true
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../.nuxt/nuxt.d.ts"]
 }
