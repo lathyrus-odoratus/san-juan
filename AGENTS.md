@@ -41,9 +41,11 @@
 
 若設計稿、線稿圖與 SDD 有不一致，**先在回覆中說明差異並詢問以哪份為準，不自行決定**。
 
-### 步驟二：建立分支
+### 步驟二：確認開發分支
 
-AI agent 提供建議 branch 名稱，**等使用者切換到新 branch 後**才開始修改檔案。
+在 `dev` 上，AI agent 可以直接修改檔案，並依步驟六在 `dev` 建立 commit，無須先建立或切換到功能分支。
+
+若使用者選擇從 `dev` 開功能分支，AI agent 提供建議 branch 名稱，等使用者切換後才開始修改。
 
 分支命名格式：`[類型]/[功能描述]`
 
@@ -53,7 +55,7 @@ AI agent 提供建議 branch 名稱，**等使用者切換到新 branch 後**才
 - `fix/discord-oauth-callback`
 - `chore/card-data-json`
 
-不在 `main` 或 `dev` 上直接開發。
+禁止直接在 `main` 修改或建立 commit。
 
 ### 步驟三：實作
 
@@ -83,9 +85,9 @@ npm run test      # Vitest 單元測試
 
 **等使用者確認畫面 OK 後**，才進入步驟六。
 
-### 步驟六：提供 Git 資訊
+### 步驟六：提交變更與提供 Git 資訊
 
-使用者確認後，AI agent 提供以下資訊，Git 操作由使用者執行：
+使用者確認後，AI agent 可直接在 `dev` 建立本次變更的 commit，並回報 commit hash 與訊息。若使用功能分支，AI agent 提供下列 Git 資訊，由使用者執行 Git 操作。推送與開 PR 由使用者執行。
 
 **Commit Message（English）**
 
@@ -116,7 +118,9 @@ chore(data): add buildings and roles JSON assets
 - [x] 使用者已驗收 UI 畫面
 ```
 
-使用者完成後依序執行：
+直接在 `dev` 提交時，由使用者推送 `dev`，在測試站確認後再開 PR 合併至 `main`。
+
+若使用功能分支，使用者完成後依序執行：
 
 ```bash
 # 1. 在 feature branch 上 commit & push
@@ -143,7 +147,7 @@ git pull
 | `dev` | 測試站（Staging） | 團隊內開發 |
 | `feat/*` `fix/*` `chore/*` | 本地開發 | 開發者本人 |
 
-確認 `dev` 更新後，AI agent 提供下一個功能的建議 branch 名稱。
+若下一個功能需要獨立分支，AI agent 可在確認 `dev` 更新後提供建議 branch 名稱。
 
 ---
 
