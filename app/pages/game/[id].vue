@@ -64,8 +64,7 @@ function cancelLeaveGame(): void {
 }
 
 async function confirmLeaveGame(): Promise<void> {
-  const roomId = snapshot.value?.roomId || (typeof route.query.roomId === 'string' ? route.query.roomId : null)
-  await router.push(roomId ? `/room/${roomId}` : '/lobby')
+  await navigateTo('/lobby')
 }
 
 function toggleSettings(): void {
@@ -107,11 +106,7 @@ onMounted(() => {
         <h1>聖胡安</h1>
       </div>
 
-      <button
-        class="game-table-page__leave-button"
-        type="button"
-        @click="requestLeaveGame"
-      >
+      <button class="game-table-page__leave-button" type="button" @click="requestLeaveGame">
         離開遊戲
       </button>
     </header>
@@ -129,52 +124,26 @@ onMounted(() => {
     </section>
 
     <template v-else-if="snapshot">
-      <GameTable
-        :snapshot="snapshot"
-        :viewer-id="viewerId"
-        :guide-entries="guideEntries"
-        :player-info-mode="playerInfoMode"
-        :building-text-mode="buildingTextMode"
-      />
+      <GameTable :snapshot="snapshot" :viewer-id="viewerId" :guide-entries="guideEntries"
+        :player-info-mode="playerInfoMode" :building-text-mode="buildingTextMode" />
 
-      <GameActionLayer
-        :snapshot="snapshot"
-        :viewer-id="viewerId"
-        @select-role="game.selectRole"
-        @skip="game.skipAction"
-        @build="game.build"
-        @produce="game.produce"
-        @trade="game.trade"
-        @council="game.council"
-        @discard="game.discard"
-      />
+      <GameActionLayer :snapshot="snapshot" :viewer-id="viewerId" @select-role="game.selectRole" @skip="game.skipAction"
+        @build="game.build" @produce="game.produce" @trade="game.trade" @council="game.council"
+        @discard="game.discard" />
 
-      <GameResultDialog
-        v-if="result && result.isGameOver && isResultOpen"
-        :result="result"
-        @close="isResultOpen = false"
-        @leave="router.push('/lobby')"
-      />
+      <GameResultDialog v-if="result && result.isGameOver && isResultOpen" :result="result"
+        @close="isResultOpen = false" @leave="router.push('/lobby')" />
     </template>
 
     <p v-if="actionError" class="game-table-page__toast" role="alert">
       {{ actionError }}
     </p>
 
-    <button
-      class="settings-trigger"
-      type="button"
-      aria-label="開啟操作面板"
-      @click="toggleSettings"
-    >
+    <button class="settings-trigger" type="button" aria-label="開啟操作面板" @click="toggleSettings">
       i
     </button>
 
-    <aside
-      v-if="isSettingsOpen"
-      class="settings-drawer"
-      aria-label="操作與設定"
-    >
+    <aside v-if="isSettingsOpen" class="settings-drawer" aria-label="操作與設定">
       <header class="settings-drawer__header">
         <h2>操作與設定</h2>
         <button type="button" aria-label="關閉操作面板" @click="toggleSettings">
@@ -185,18 +154,10 @@ onMounted(() => {
       <section>
         <h3>玩家資訊</h3>
         <div class="segmented-control">
-          <button
-            type="button"
-            :aria-pressed="playerInfoMode === 'hover'"
-            @click="setPlayerInfoMode('hover')"
-          >
+          <button type="button" :aria-pressed="playerInfoMode === 'hover'" @click="setPlayerInfoMode('hover')">
             hover
           </button>
-          <button
-            type="button"
-            :aria-pressed="playerInfoMode === 'always'"
-            @click="setPlayerInfoMode('always')"
-          >
+          <button type="button" :aria-pressed="playerInfoMode === 'always'" @click="setPlayerInfoMode('always')">
             always
           </button>
         </div>
@@ -205,18 +166,11 @@ onMounted(() => {
       <section>
         <h3>建築說明</h3>
         <div class="segmented-control">
-          <button
-            type="button"
-            :aria-pressed="buildingTextMode === 'compact'"
-            @click="setBuildingTextMode('compact')"
-          >
+          <button type="button" :aria-pressed="buildingTextMode === 'compact'" @click="setBuildingTextMode('compact')">
             compact
           </button>
-          <button
-            type="button"
-            :aria-pressed="buildingTextMode === 'detailed'"
-            @click="setBuildingTextMode('detailed')"
-          >
+          <button type="button" :aria-pressed="buildingTextMode === 'detailed'"
+            @click="setBuildingTextMode('detailed')">
             detailed
           </button>
         </div>
@@ -227,17 +181,8 @@ onMounted(() => {
       </button>
     </aside>
 
-    <div
-      v-if="isLeaveConfirmOpen"
-      class="game-table-page__dialog-backdrop"
-      role="presentation"
-    >
-      <section
-        class="game-table-page__dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="leave-game-title"
-      >
+    <div v-if="isLeaveConfirmOpen" class="game-table-page__dialog-backdrop" role="presentation">
+      <section class="game-table-page__dialog" role="dialog" aria-modal="true" aria-labelledby="leave-game-title">
         <h2 id="leave-game-title">
           確認離開遊戲？
         </h2>
