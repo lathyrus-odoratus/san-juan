@@ -1,6 +1,7 @@
-import { clearSession, createError, deleteCookie, getCookie, getSession, unsealSession, updateSession, useSession } from 'h3'
+import { clearSession, createError, deleteCookie, getCookie, unsealSession, updateSession, useSession } from 'h3'
 import type { H3Event, SessionConfig } from 'h3'
 import type { LastLogin, LastLoginSummary, PlayerProfile } from '~~/types/player'
+import { readSessionProfile } from '~~/server/utils/authSession'
 
 const LAST_LOGIN_COOKIE_NAME = 'sj_last_login'
 /** How long a browser remembers its last sign-in; every sign-in and logout renews it. */
@@ -114,9 +115,9 @@ export async function resumeGuestSession(event: H3Event, sessionConfig: SessionC
  * @param sessionConfig The sign-in session settings.
  */
 export async function logoutKeepingLastLogin(event: H3Event, sessionConfig: SessionConfig): Promise<void> {
-  const session = await getSession<PlayerProfile>(event, sessionConfig)
-  if (isLastLogin(session.data)) {
-    await rememberLastLogin(event, session.data, sessionConfig.password)
+  const profile = await readSessionProfile(event, sessionConfig)
+  if (profile) {
+    await rememberLastLogin(event, profile, sessionConfig.password)
   }
   await clearSession(event, sessionConfig)
 }

@@ -1,6 +1,6 @@
 import { ServerResponse } from 'node:http'
 import type { IncomingMessage } from 'node:http'
-import { createEvent, getSession } from 'h3'
+import { createEvent, getCookie, unsealSession } from 'h3'
 import type { H3Event, SessionConfig } from 'h3'
 import type { PlayerProfile } from '~~/types/player'
 
@@ -21,9 +21,32 @@ export function getAuthSessionConfig(event: H3Event): SessionConfig {
   }
 }
 
+/**
+ * Read the signed-in player without touching the cookie. h3's getSession starts a new, empty
+ * session and sets its cookie when the request has none, so a 401 answered after a login
+ * response replaced the fresh login cookie and signed the player out again.
+ *
+ * @param event The request carrying the session cookie.
+ * @param config The session settings; only the name and password are used.
+ * @returns The player, or null when signed out or the cookie cannot be unsealed.
+ */
+export async function readSessionProfile(event: H3Event, config: SessionConfig): Promise<PlayerProfile | null> {
+  const sealed = getCookie(event, config.name ?? SESSION_COOKIE_NAME)
+  if (!sealed) {
+    return null
+  }
+
+  try {
+    const { data } = await unsealSession(event, config, sealed)
+    return typeof data?.playerId === 'string' && data.playerId !== '' ? data as PlayerProfile : null
+  }
+  catch {
+    return null
+  }
+}
+
 export async function getAuthSession(event: H3Event): Promise<PlayerProfile | null> {
-  const session = await getSession<PlayerProfile>(event, getAuthSessionConfig(event))
-  return session.data?.playerId ? session.data : null
+  return readSessionProfile(event, getAuthSessionConfig(event))
 }
 
 export async function requireAuthSession(event: H3Event): Promise<PlayerProfile> {
@@ -41,11 +64,5 @@ export async function requireAuthSession(event: H3Event): Promise<PlayerProfile>
 export async function getAuthSessionFromRequest(request: IncomingMessage): Promise<PlayerProfile | null> {
   const config = useRuntimeConfig()
   const event = createEvent(request, new ServerResponse(request))
-  const session = await getSession<PlayerProfile>(event, {
-    password: config.sessionSecret,
-    name: SESSION_COOKIE_NAME,
-    cookie: { sameSite: 'lax' }
-  })
-
-  return session.data?.playerId ? session.data : null
+  return readSessionProfile(event, { password: config.sessionSecret, name: SESSION_COOKIE_NAME })
 }
