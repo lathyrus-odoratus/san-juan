@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { joinCurrentSocketRoom, joinSocketRoom, nextCurrentRoom, resetRoomState, type RoomSocketClient } from '~~/app/composables/useRoom'
+import { joinCurrentSocketRoom, joinSocketRoom, nextCurrentRoom, resetRoomState, upsertPublicRoom, type RoomSocketClient } from '~~/app/composables/useRoom'
 import type { Room } from '~~/types/room'
 
 function room(roomId = 'room-1'): Room {
@@ -107,5 +107,19 @@ describe('resetRoomState', () => {
     expect(state.socketErrors.value).toEqual([])
     expect(state.rooms.value).toEqual([])
     expect(state.myRooms.value).toEqual([])
+  })
+})
+
+describe('upsertPublicRoom', () => {
+  it('puts a public room first, replacing its older copy', () => {
+    const updated = { ...room('room-1'), updatedAt: 2 }
+
+    expect(upsertPublicRoom([room('room-2'), room('room-1')], updated)).toEqual([updated, room('room-2')])
+  })
+
+  it('keeps a private room the player opens out of the public list', () => {
+    const privateRoom: Room = { ...room('secret'), visibility: 'private' }
+
+    expect(upsertPublicRoom([room('room-1')], privateRoom)).toEqual([room('room-1')])
   })
 })

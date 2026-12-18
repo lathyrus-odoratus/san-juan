@@ -87,3 +87,26 @@ test('logging out inside a private room does not leave it in the lobby lists', a
   await expect(page.getByText(roomCode)).toHaveCount(0)
   await expect(page.getByRole('heading', { name: '我的房間' })).toHaveCount(0)
 })
+
+test('a private room stays out of the public list when its updates reach the lobby', async ({ browser, page }) => {
+  await page.goto('/login')
+  await waitForHydration(page)
+  await page.getByPlaceholder('輸入暱稱').fill('房主戊')
+  await page.getByRole('button', { name: '以暱稱遊玩' }).click()
+  await expect(page).toHaveURL(/\/lobby$/)
+  await page.getByRole('button', { name: '建立私人房間' }).click()
+  await expect(page).toHaveURL(/\/room\//)
+  const roomId = new URL(page.url()).pathname.split('/room/')[1] ?? ''
+  const roomCode = (await page.getByText('房間碼：').innerText()).replace('房間碼：', '')
+
+  // Back in the lobby, the socket is still in the room and hears when someone joins.
+  await page.goBack()
+  await expect(page).toHaveURL(/\/lobby$/)
+  const guest = await signedInContext(browser, '訪客己')
+  await guest.request.post(`/api/rooms/${roomId}/join`)
+
+  await expect(page.getByRole('heading', { name: '我的房間' })).toBeVisible()
+  await page.waitForTimeout(1000)
+  await expect(page.getByText('目前沒有公開房間')).toBeVisible()
+  await expect(page.getByText(`房間代碼：${roomCode}`)).toHaveCount(1)
+})

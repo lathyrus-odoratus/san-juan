@@ -37,6 +37,19 @@ export function joinSocketRoom(socket: RoomSocketClient, roomId: string): void {
 }
 
 /**
+ * The public room list after a room arrives. A private room the player opens must not show
+ * up in it, where anyone looking at the lobby list would see its code.
+ *
+ * @param rooms The public room list.
+ * @param room The room that just arrived.
+ * @returns The list with `room` first if it is public, and without it otherwise.
+ */
+export function upsertPublicRoom(rooms: Room[], room: Room): Room[] {
+  const others = rooms.filter(existingRoom => existingRoom.roomId !== room.roomId)
+  return room.visibility === 'public' ? [room, ...others] : others
+}
+
+/**
  * The current room after a room arrives. Entering a room (create, join, opening its page)
  * always switches to it, so a room left behind earlier, such as a game the player walked
  * away from, cannot stay current. A broadcast only refreshes the room already open.
@@ -99,10 +112,7 @@ export function useRoom(): UseRoomReturn {
   const requestFetch = useRequestFetch()
 
   function upsertRoom(room: Room, isEntering = false): void {
-    rooms.value = [
-      room,
-      ...rooms.value.filter(existingRoom => existingRoom.roomId !== room.roomId)
-    ]
+    rooms.value = upsertPublicRoom(rooms.value, room)
     currentRoom.value = nextCurrentRoom(currentRoom.value, room, isEntering)
   }
 
