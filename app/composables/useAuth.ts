@@ -10,6 +10,29 @@ export interface UseAuthReturn {
 }
 
 /**
+ * Load the signed-in player into `player`. A sign-in or logout can finish while the
+ * request is in flight; its answer then describes the old cookie, so the newer state wins.
+ *
+ * @param player The shared player state.
+ * @param fetchProfile Reads the profile for the current session cookie.
+ */
+export async function refreshPlayer(player: Ref<PlayerProfile | null>, fetchProfile: () => Promise<PlayerProfile>): Promise<void> {
+  const playerAtRequest = player.value
+
+  try {
+    const profile = await fetchProfile()
+    if (player.value === playerAtRequest) {
+      player.value = profile
+    }
+  }
+  catch {
+    if (player.value === playerAtRequest) {
+      player.value = null
+    }
+  }
+}
+
+/**
  * Discord identity composable. Session lives server-side (httpOnly cookie);
  * `player` is populated by fetching `/api/users/info`.
  */
@@ -18,12 +41,7 @@ export function useAuth(): UseAuthReturn {
   const isLoggedIn = computed(() => player.value !== null)
 
   async function fetchPlayer(): Promise<void> {
-    try {
-      player.value = await $fetch<PlayerProfile>('/api/users/info')
-    }
-    catch {
-      player.value = null
-    }
+    await refreshPlayer(player, () => $fetch<PlayerProfile>('/api/users/info'))
   }
 
   function login(): void {
