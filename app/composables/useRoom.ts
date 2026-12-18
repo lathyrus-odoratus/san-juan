@@ -31,6 +31,23 @@ export function joinSocketRoom(socket: RoomSocketClient, roomId: string): void {
   socket.emit('client:join_room', { roomId })
 }
 
+/**
+ * The current room after a room arrives. Entering a room (create, join, opening its page)
+ * always switches to it, so a room left behind earlier, such as a game the player walked
+ * away from, cannot stay current. A broadcast only refreshes the room already open.
+ *
+ * @param current The room currently open, if any.
+ * @param incoming The room that just arrived.
+ * @param isEntering Whether the player is entering `incoming`.
+ * @returns The room that should be current.
+ */
+export function nextCurrentRoom(current: Room | null, incoming: Room, isEntering: boolean): Room | null {
+  if (isEntering || current === null || current.roomId === incoming.roomId) {
+    return incoming
+  }
+  return current
+}
+
 export function joinCurrentSocketRoom(socket: RoomSocketClient, room: Room | null): void {
   if (room) {
     joinSocketRoom(socket, room.roomId)
@@ -49,15 +66,12 @@ export function useRoom(): UseRoomReturn {
   // SSR 時 $fetch 不會帶上瀏覽器 cookie，內部 API 會被判為未登入
   const requestFetch = useRequestFetch()
 
-  function upsertRoom(room: Room): void {
+  function upsertRoom(room: Room, isEntering = false): void {
     rooms.value = [
       room,
       ...rooms.value.filter(existingRoom => existingRoom.roomId !== room.roomId)
     ]
-
-    if (currentRoom.value?.roomId === room.roomId || currentRoom.value === null) {
-      currentRoom.value = room
-    }
+    currentRoom.value = nextCurrentRoom(currentRoom.value, room, isEntering)
   }
 
   function connectSocketRoom(roomId: string): void {
@@ -149,7 +163,7 @@ export function useRoom(): UseRoomReturn {
   //個別房間
   async function getRoom(roomId: string): Promise<Room> {
     const room = await requestFetch<Room>(`/api/rooms/${roomId}`)
-    upsertRoom(room)
+    upsertRoom(room, true)
     connectSocketRoom(room.roomId)
     return room
   }
@@ -159,14 +173,14 @@ export function useRoom(): UseRoomReturn {
       method: 'POST',
       body: { visibility }
     })
-    upsertRoom(room)
+    upsertRoom(room, true)
     connectSocketRoom(room.roomId)
     return room
   }
 
   async function joinRoom(roomCode: string): Promise<Room> {
     const room = await requestFetch<Room>(`/api/rooms/${roomCode}/join`, { method: 'POST' })
-    upsertRoom(room)
+    upsertRoom(room, true)
     connectSocketRoom(room.roomId)
     return room
   }

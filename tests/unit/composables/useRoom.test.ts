@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { joinCurrentSocketRoom, joinSocketRoom, type RoomSocketClient } from '~~/app/composables/useRoom'
+import { joinCurrentSocketRoom, joinSocketRoom, nextCurrentRoom, type RoomSocketClient } from '~~/app/composables/useRoom'
 import type { Room } from '~~/types/room'
 
 function room(roomId = 'room-1'): Room {
@@ -51,5 +51,31 @@ describe('useRoom socket helpers', () => {
 
     expect(gameSocket.connect).not.toHaveBeenCalled()
     expect(gameSocket.emit).not.toHaveBeenCalled()
+  })
+})
+
+describe('nextCurrentRoom', () => {
+  const finishedGameRoom: Room = { ...room('old-room'), status: 'playing', gameId: 'old-game' }
+
+  it('switches to a room the player enters, even with an older room still current', () => {
+    const newRoom = room('new-room')
+
+    expect(nextCurrentRoom(finishedGameRoom, newRoom, true)).toBe(newRoom)
+  })
+
+  it('keeps the open room when a broadcast is about another room', () => {
+    expect(nextCurrentRoom(finishedGameRoom, room('other-room'), false)).toBe(finishedGameRoom)
+  })
+
+  it('refreshes the open room from its own broadcast', () => {
+    const updated = { ...finishedGameRoom, updatedAt: 2 }
+
+    expect(nextCurrentRoom(finishedGameRoom, updated, false)).toBe(updated)
+  })
+
+  it('takes any room when none is open', () => {
+    const arriving = room('arriving')
+
+    expect(nextCurrentRoom(null, arriving, false)).toBe(arriving)
   })
 })

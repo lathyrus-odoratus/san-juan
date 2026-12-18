@@ -6,6 +6,9 @@ const { player } = useAuth()
 
 const route = useRoute()
 const roomId = computed(() => route.params.id as string)
+// Only the room in the URL: currentRoom can still hold an older room if this one failed to
+// load, and its status must not send the player to that room's game.
+const room = computed(() => currentRoom.value?.roomId === roomId.value ? currentRoom.value : null)
 
 // SSR 先取一次房間資料，之後由 Socket.io 的 server:room_updated 接手更新
 await useAsyncData(`room-${roomId.value}`, () => getRoom(roomId.value))
@@ -13,8 +16,8 @@ await useAsyncData(`room-${roomId.value}`, () => getRoom(roomId.value))
 const errorMessage = ref('')
 const chatInput = ref('')
 
-const players = computed(() => currentRoom.value?.players ?? [])
-const maxPlayers = computed(() => currentRoom.value?.maxPlayers ?? 4)
+const players = computed(() => room.value?.players ?? [])
+const maxPlayers = computed(() => room.value?.maxPlayers ?? 4)
 const emptySlotCount = computed(() => Math.max(maxPlayers.value - players.value.length, 0))
 const me = computed(() => players.value.find(roomPlayer => roomPlayer.playerId === player.value?.playerId) ?? null)
 const isHost = computed(() => me.value?.isHost === true)
@@ -25,7 +28,7 @@ const canStart = computed(() => isHost.value && isRoomFull.value && isEveryoneRe
 
 // 房主開始遊戲後，房內所有人都會收到 status=playing 的房間更新，一起進桌面
 watch(
-  () => [currentRoom.value?.status, currentRoom.value?.gameId] as const,
+  () => [room.value?.status, room.value?.gameId] as const,
   ([status, gameId]) => {
     if (status === 'playing' && gameId) {
       void navigateTo(`/game/${gameId}`)
@@ -35,8 +38,8 @@ watch(
 )
 
 // 被踢出或房主關閉房間時，currentRoom 會被清空
-watch(currentRoom, (room, previousRoom) => {
-  if (previousRoom && !room) {
+watch(room, (openRoom, previousRoom) => {
+  if (previousRoom && !openRoom) {
     void navigateTo('/lobby')
   }
 })
@@ -115,8 +118,8 @@ function handleSendMessage(): void {
     <header class="flex items-center justify-between gap-4">
       <div>
         <h1>房間等待室</h1>
-        <p>房間碼：{{ currentRoom?.roomCode ?? roomId }}</p>
-        <p>狀態：{{ currentRoom?.status ?? '載入中' }}</p>
+        <p>房間碼：{{ room?.roomCode ?? roomId }}</p>
+        <p>狀態：{{ room?.status ?? '載入中' }}</p>
       </div>
       <button class="btn" @click="handleLeaveRoom">
         ← 離開房間
