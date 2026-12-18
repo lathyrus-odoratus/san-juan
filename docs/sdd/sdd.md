@@ -50,6 +50,7 @@ Software Design Document (SDD) v0.1
   - Discord 玩家的 `playerId` 是 Discord 使用者 ID，每次登入都相同。
   - 暱稱玩家的 `playerId` 是第一次登入時由伺服器產生的 UUID。
 - 登入狀態存在加密的 httpOnly session cookie（`sj_session`）。房間與對局只依 `playerId` 辨識玩家，不看暱稱。
+- 登出後回到首頁。
 - 登出只結束登入狀態，不清除身份：
   - 伺服器另以加密的 httpOnly cookie（`sj_last_login`）記住上次的登入方式、`playerId` 與名稱。每次登入或登出都會更新，保留 30 天。
   - 登入頁依上次登入方式提示。上次用暱稱時，提供「以『暱稱』繼續」，沿用同一個 `playerId`，可回到原本的房間與對局；另提供「不是我，清除這個暱稱」刪除這筆紀錄。上次用 Discord 時，在 Discord 按鈕標示「上次使用」。

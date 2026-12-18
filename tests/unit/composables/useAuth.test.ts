@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { refreshPlayer } from '~~/app/composables/useAuth'
+import { logoutToHome, refreshPlayer } from '~~/app/composables/useAuth'
 import type { PlayerProfile } from '~~/types/player'
 
 const nickname: PlayerProfile = { playerId: 'guest-1', provider: 'guest', username: '小明', avatar: null }
@@ -54,6 +54,40 @@ describe('refreshPlayer', () => {
     check.resolve({ ...nickname, playerId: 'someone-else' })
     await refreshing
 
+    expect(player.value).toEqual(nickname)
+  })
+})
+
+describe('logoutToHome', () => {
+  it('leaves the page before forgetting the player', async () => {
+    const player = ref<PlayerProfile | null>(nickname)
+    const steps: string[] = []
+
+    await logoutToHome(
+      player,
+      async () => { steps.push('logout') },
+      async () => { steps.push(`home while signed in: ${player.value !== null}`) }
+    )
+
+    expect(steps).toEqual(['logout', 'home while signed in: true'])
+    expect(player.value).toBeNull()
+  })
+
+  it('still forgets the player when the navigation fails', async () => {
+    const player = ref<PlayerProfile | null>(nickname)
+
+    await expect(logoutToHome(player, async () => {}, () => Promise.reject(new Error('aborted')))).rejects.toThrow('aborted')
+
+    expect(player.value).toBeNull()
+  })
+
+  it('keeps the player signed in when the server refuses the logout', async () => {
+    const player = ref<PlayerProfile | null>(nickname)
+    const goHome = vi.fn(async () => {})
+
+    await expect(logoutToHome(player, () => Promise.reject(new Error('offline')), goHome)).rejects.toThrow('offline')
+
+    expect(goHome).not.toHaveBeenCalled()
     expect(player.value).toEqual(nickname)
   })
 })

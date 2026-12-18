@@ -24,7 +24,9 @@ test('nickname player can log out and resume as the same player', async ({ page 
   const before = await currentPlayerId(page)
 
   await page.getByRole('button', { name: '登出' }).click()
-  await page.getByRole('link', { name: '登入' }).click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('link', { name: '登入後進入大廳' })).toBeVisible()
+  await page.getByRole('link', { name: '登入', exact: true }).click()
   await expect(page).toHaveURL(/\/login$/)
   await page.getByRole('button', { name: '以「續玩測試」繼續' }).click()
   await expect(page).toHaveURL(/\/lobby$/)
@@ -39,6 +41,7 @@ test('"not me" forgets the last nickname', async ({ page }) => {
   await page.getByRole('button', { name: '以暱稱遊玩' }).click()
   await expect(page).toHaveURL(/\/lobby$/)
   await page.getByRole('button', { name: '登出' }).click()
+  await expect(page).toHaveURL('/')
 
   await page.goto('/login')
   await waitForHydration(page)
@@ -93,7 +96,7 @@ test('someone else signing in on the same tab acts as themselves over the socket
 
   // 甲 logs out and 乙 logs in without reloading the tab.
   await page.getByRole('button', { name: '登出' }).click()
-  await page.getByRole('link', { name: '登入' }).click()
+  await page.getByRole('link', { name: '登入', exact: true }).click()
   await page.getByRole('button', { name: '不是我，清除這個暱稱' }).click()
   await page.getByPlaceholder('輸入暱稱').fill('乙')
   await page.getByRole('button', { name: '以暱稱遊玩' }).click()

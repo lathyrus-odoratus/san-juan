@@ -70,7 +70,7 @@ test('creating a room after leaving a game stays in the new room', async ({ brow
   await expect(page.getByText('狀態：waiting')).toBeVisible()
 })
 
-test('logging out inside a private room does not leave it in the lobby lists', async ({ page }) => {
+test('logging out inside a private room goes to the home page', async ({ page }) => {
   await page.goto('/login')
   await waitForHydration(page)
   await page.getByPlaceholder('輸入暱稱').fill('私房')
@@ -82,10 +82,12 @@ test('logging out inside a private room does not leave it in the lobby lists', a
 
   await page.getByRole('button', { name: '登出' }).click()
 
-  await expect(page).toHaveURL(/\/lobby$/)
-  await expect(page.getByText('目前沒有公開房間')).toBeVisible()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('link', { name: '登入後進入大廳' })).toBeVisible()
+  // The room page sees its room cleared once the player is gone; it must not pull the page to the lobby.
+  await page.waitForTimeout(1000)
+  await expect(page).toHaveURL('/')
   await expect(page.getByText(roomCode)).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: '我的房間' })).toHaveCount(0)
 })
 
 test('a private room stays out of the public list when its updates reach the lobby', async ({ browser, page }) => {

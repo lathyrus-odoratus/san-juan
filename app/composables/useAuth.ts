@@ -33,6 +33,25 @@ export async function refreshPlayer(player: Ref<PlayerProfile | null>, fetchProf
 }
 
 /**
+ * Sign out and show the home page. The page changes before `player` is cleared: a room
+ * page that saw the player go would send its own navigation to the lobby, and that later
+ * navigation would win over this one.
+ *
+ * @param player The shared player state.
+ * @param requestLogout Ends the server session.
+ * @param goHome Navigates to the home page.
+ */
+export async function logoutToHome(player: Ref<PlayerProfile | null>, requestLogout: () => Promise<void>, goHome: () => Promise<void>): Promise<void> {
+  await requestLogout()
+  try {
+    await goHome()
+  }
+  finally {
+    player.value = null
+  }
+}
+
+/**
  * Discord identity composable. Session lives server-side (httpOnly cookie);
  * `player` is populated by fetching `/api/users/info`.
  */
@@ -49,8 +68,11 @@ export function useAuth(): UseAuthReturn {
   }
 
   async function logout(): Promise<void> {
-    await $fetch('/api/auth/logout', { method: 'POST' })
-    player.value = null
+    await logoutToHome(
+      player,
+      async () => { await $fetch('/api/auth/logout', { method: 'POST' }) },
+      async () => { await navigateTo('/') }
+    )
   }
 
   if (import.meta.client && player.value === null) {
