@@ -89,6 +89,20 @@ export function listRooms(status?: RoomStatus): Room[] {
     .map(cloneRoom)
 }
 
+/**
+ * Rooms the player is still seated in, public or private, newest first.
+ *
+ * @param playerId The player to look up.
+ * @returns Every room that is not closed and lists the player.
+ */
+export function listRoomsForPlayer(playerId: string): Room[] {
+  return [...rooms.values()]
+    .filter(room => room.status !== 'closed')
+    .filter(room => room.players.some(roomPlayer => roomPlayer.playerId === playerId))
+    .sort((left, right) => right.updatedAt - left.updatedAt)
+    .map(cloneRoom)
+}
+
 export function createRoomForPlayer(player: PlayerProfile, request: Partial<CreateRoomRequest> = {}): Room {
   const timestamp = now()
   const room: Room = {

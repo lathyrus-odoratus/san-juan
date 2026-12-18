@@ -8,6 +8,7 @@ import {
   kickPlayer,
   leaveRoom,
   listRooms,
+  listRoomsForPlayer,
   setPlayerReady,
   startRoom
 } from '~~/server/utils/roomStore'
@@ -137,6 +138,31 @@ describe('roomStore', () => {
     expect(closedRoom.status).toBe('closed')
     expect(closedRoom.players).toHaveLength(0)
     expect(() => getRoom(room.roomId)).toThrow('ROOM_NOT_FOUND')
+  })
+
+  it('lists the rooms a player is seated in, private ones included', () => {
+    const me = player('me')
+    const privateRoom = createRoomForPlayer(player('host'), { visibility: 'private' })
+    joinRoom(privateRoom.roomId, me)
+    const publicRoom = createRoomForPlayer(me, { visibility: 'public' })
+
+    const roomIds = listRoomsForPlayer('me').map(room => room.roomId)
+
+    expect(roomIds).toHaveLength(2)
+    expect(roomIds).toEqual(expect.arrayContaining([privateRoom.roomId, publicRoom.roomId]))
+  })
+
+  it('leaves out rooms the player is not in, has left, or that are closed', () => {
+    const me = player('me')
+    createRoomForPlayer(player('other'), { visibility: 'private' })
+    const leftRoom = createRoomForPlayer(player('host-a'), { visibility: 'public' })
+    joinRoom(leftRoom.roomId, me)
+    leaveRoom(leftRoom.roomId, me)
+    const closedRoom = createRoomForPlayer(player('host-b'), { visibility: 'private' })
+    joinRoom(closedRoom.roomId, me)
+    leaveRoom(closedRoom.roomId, player('host-b'))
+
+    expect(listRoomsForPlayer('me')).toEqual([])
   })
 
   it('clears in-memory rooms after store reset', () => {

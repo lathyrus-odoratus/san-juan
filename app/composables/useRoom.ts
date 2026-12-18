@@ -14,6 +14,7 @@ export interface UseRoomReturn {
   chatMessages: Ref<ChatMessage[]>
   socketErrors: Ref<ServerError[]>
   fetchRooms: () => Promise<Room[]>
+  fetchMyRooms: () => Promise<Room[]>
   getRoom: (roomId: string) => Promise<Room>
   createRoom: (visibility: RoomVisibility) => Promise<Room>
   joinRoom: (roomCode: string) => Promise<Room>
@@ -160,6 +161,11 @@ export function useRoom(): UseRoomReturn {
     return rooms.value
   }
 
+  // Rooms the player can return to, private ones included; kept apart from the public list.
+  async function fetchMyRooms(): Promise<Room[]> {
+    return await requestFetch<Room[]>('/api/rooms/mine')
+  }
+
   //個別房間
   async function getRoom(roomId: string): Promise<Room> {
     const room = await requestFetch<Room>(`/api/rooms/${roomId}`)
@@ -252,6 +258,7 @@ export function useRoom(): UseRoomReturn {
     chatMessages,
     socketErrors,
     fetchRooms,
+    fetchMyRooms,
     getRoom,
     createRoom,
     joinRoom,

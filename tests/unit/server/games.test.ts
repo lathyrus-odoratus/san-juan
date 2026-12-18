@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { PlayerProfile } from '~~/types/player'
-import { clearGameStoreForTest, createGameForRoom, dispatchGameActionForPlayer, getGameLog, getGameResult, getGameState } from '~~/server/utils/gameStore'
+import { clearGameStoreForTest, createGameForRoom, dispatchGameActionForPlayer, endGameForTest, getGameLog, getGameResult, getGameState } from '~~/server/utils/gameStore'
 import { clearRoomStoreForTest, createRoomForPlayer, joinRoom, setPlayerReady, startRoom, assignRoomGame } from '~~/server/utils/roomStore'
-import { startGameForRoom } from '~~/server/utils/gameLifecycle'
+import { listReturnableRooms, startGameForRoom } from '~~/server/utils/gameLifecycle'
 
 function player(playerId: string): PlayerProfile {
   return {
@@ -166,5 +166,46 @@ describe('gameStore', () => {
       playerId: 'p1',
       role: 'Builder'
     })).toThrow('GAME_ACTION_PLAYER_MISMATCH')
+  })
+})
+
+describe('listReturnableRooms', () => {
+  beforeEach(() => {
+    clearGameStoreForTest()
+    clearRoomStoreForTest()
+  })
+
+  function startPrivateGame(): ReturnType<typeof startGameForRoom> {
+    const host = player('host')
+    const room = createRoomForPlayer(host, { visibility: 'private' })
+    for (const roomPlayer of [player('p1'), player('p2'), player('p3')]) {
+      joinRoom(room.roomId, roomPlayer)
+      setPlayerReady(room.roomId, roomPlayer, { isReady: true })
+    }
+    return startGameForRoom(room.roomId, host)
+  }
+
+  it('lists a private game in progress so its players can return', () => {
+    const room = startPrivateGame()
+
+    expect(listReturnableRooms(player('p1'))).toEqual([
+      expect.objectContaining({ roomId: room.roomId, status: 'playing', gameId: room.gameId })
+    ])
+  })
+
+  it('lists a waiting room the player has not started yet', () => {
+    const room = createRoomForPlayer(player('host'), { visibility: 'private' })
+
+    expect(listReturnableRooms(player('host')).map(listed => listed.roomId)).toEqual([room.roomId])
+  })
+
+  it('leaves out games that are over and games the player is not in', () => {
+    const room = startPrivateGame()
+
+    expect(listReturnableRooms(player('outsider'))).toEqual([])
+
+    endGameForTest(room.gameId ?? '')
+
+    expect(listReturnableRooms(player('p1'))).toEqual([])
   })
 })

@@ -227,6 +227,22 @@ function createTransitionLogEntries(previous: GameSnapshot, next: GameSnapshot):
   return entries
 }
 
+/**
+ * Whether the game has reached final scoring. Its room stays `playing` afterwards,
+ * so the lobby uses this to tell finished games apart.
+ *
+ * @param gameId The game to check; an unknown game counts as not over.
+ * @returns True once the game is in `GAME_END`.
+ */
+export function isGameOver(gameId: string): boolean {
+  return games.get(gameId)?.snapshot.phase === 'GAME_END'
+}
+
+export function endGameForTest(gameId: string): void {
+  const record = requireGameRecord(gameId)
+  record.snapshot = { ...record.snapshot, phase: 'GAME_END' }
+}
+
 export function clearGameStoreForTest(): void {
   games.clear()
 }

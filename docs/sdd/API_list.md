@@ -38,6 +38,7 @@
 | 方法 | 路徑 | 說明 |
 |------|------|------|
 | GET | `/api/rooms` | 列出公開房間（可篩選狀態）|
+| GET | `/api/rooms/mine` | 列出自己所在、可以回去的房間（含私人房間；排除已關閉及對局已結束者），供大廳「我的房間」使用 |
 | POST | `/api/rooms` | 建立房間 |
 | GET | `/api/rooms/:roomId` | 查詢房間詳細資料 |
 | POST | `/api/rooms/:roomId/join` | 加入房間 |

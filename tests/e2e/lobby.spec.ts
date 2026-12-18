@@ -1,0 +1,71 @@
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
+import type { Room } from '../../types/room'
+import { waitForHydration } from './utils/hydration'
+
+async function signedInContext(browser: Browser, nickname: string): Promise<BrowserContext> {
+  const context = await browser.newContext()
+  const response = await context.request.post('/api/auth/guest/login', { data: { nickname } })
+  expect(response.ok()).toBe(true)
+  return context
+}
+
+/**
+ * Four nickname players in a private room, everyone ready. The first guest's page waits in
+ * the room the way a real player does, so the game is entered from the room page.
+ */
+async function privateRoomWithWaitingPlayer(browser: Browser): Promise<{ host: BrowserContext, room: Room, page: Page }> {
+  const host = await signedInContext(browser, '房主')
+  const room = await (await host.request.post('/api/rooms', { data: { visibility: 'private' } })).json() as Room
+  const guests: BrowserContext[] = []
+  for (const nickname of ['阿一', '阿二', '阿三']) {
+    const guest = await signedInContext(browser, nickname)
+    await guest.request.post(`/api/rooms/${room.roomId}/join`)
+    await guest.request.put(`/api/rooms/${room.roomId}/ready`, { data: { isReady: true } })
+    guests.push(guest)
+  }
+
+  const page = await guests[0]!.newPage()
+  await page.goto(`/room/${room.roomId}`)
+  await waitForHydration(page)
+  await expect(page.getByText('房間碼：')).toContainText(room.roomCode)
+  return { host, room, page }
+}
+
+async function startGame(host: BrowserContext, room: Room, page: Page): Promise<string> {
+  const started = await (await host.request.post(`/api/rooms/${room.roomId}/start`)).json() as Room
+  await expect(page).toHaveURL(new RegExp(`/game/${started.gameId}$`))
+  return started.gameId ?? ''
+}
+
+async function leaveGameToLobby(page: Page): Promise<void> {
+  await page.getByRole('button', { name: '離開遊戲' }).click()
+  await page.getByRole('button', { name: '確認離開' }).click()
+  await expect(page).toHaveURL(/\/lobby$/)
+}
+
+test('a player who left a private game returns to it from "my rooms"', async ({ browser }) => {
+  const { host, room, page } = await privateRoomWithWaitingPlayer(browser)
+  const gameId = await startGame(host, room, page)
+  await leaveGameToLobby(page)
+
+  await expect(page.getByRole('heading', { name: '我的房間' })).toBeVisible()
+  await page.getByRole('button', { name: '返回遊戲' }).click()
+
+  await expect(page).toHaveURL(new RegExp(`/game/${gameId}$`))
+})
+
+test('creating a room after leaving a game stays in the new room', async ({ browser }) => {
+  const { host, room, page } = await privateRoomWithWaitingPlayer(browser)
+  await startGame(host, room, page)
+  await leaveGameToLobby(page)
+
+  await page.getByRole('button', { name: '建立私人房間' }).click()
+  await expect(page).toHaveURL(/\/room\/room_/)
+  const newRoomPath = new URL(page.url()).pathname
+  expect(newRoomPath).not.toBe(`/room/${room.roomId}`)
+
+  // The old room's game status must not pull the player back to its table.
+  await page.waitForTimeout(1000)
+  await expect(page).toHaveURL(new RegExp(`${newRoomPath}$`))
+  await expect(page.getByText('狀態：waiting')).toBeVisible()
+})
