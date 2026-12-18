@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
-import type { Room } from '../../types/room'
+import type { Room, RoomVisibility } from '../../types/room'
 import { waitForHydration } from './utils/hydration'
 
 async function signedInContext(browser: Browser, nickname: string): Promise<BrowserContext> {
@@ -10,12 +10,12 @@ async function signedInContext(browser: Browser, nickname: string): Promise<Brow
 }
 
 /**
- * Four nickname players in a private room, everyone ready. The first guest's page waits in
- * the room the way a real player does, so the game is entered from the room page.
+ * Four nickname players in a room, everyone ready. The first guest's page waits in the room
+ * the way a real player does, so the game is entered from the room page.
  */
-async function privateRoomWithWaitingPlayer(browser: Browser): Promise<{ host: BrowserContext, room: Room, page: Page }> {
+async function roomWithWaitingPlayer(browser: Browser, visibility: RoomVisibility = 'private'): Promise<{ host: BrowserContext, room: Room, page: Page }> {
   const host = await signedInContext(browser, '房主')
-  const room = await (await host.request.post('/api/rooms', { data: { visibility: 'private' } })).json() as Room
+  const room = await (await host.request.post('/api/rooms', { data: { visibility } })).json() as Room
   const guests: BrowserContext[] = []
   for (const nickname of ['阿一', '阿二', '阿三']) {
     const guest = await signedInContext(browser, nickname)
@@ -44,7 +44,7 @@ async function leaveGameToLobby(page: Page): Promise<void> {
 }
 
 test('a player who left a private game returns to it from "my rooms"', async ({ browser }) => {
-  const { host, room, page } = await privateRoomWithWaitingPlayer(browser)
+  const { host, room, page } = await roomWithWaitingPlayer(browser)
   const gameId = await startGame(host, room, page)
   await leaveGameToLobby(page)
 
@@ -54,8 +54,27 @@ test('a player who left a private game returns to it from "my rooms"', async ({ 
   await expect(page).toHaveURL(new RegExp(`/game/${gameId}$`))
 })
 
+test('a player who left a public game returns to it from the public list (#25)', async ({ browser }) => {
+  const { host, room, page } = await roomWithWaitingPlayer(browser, 'public')
+  const gameId = await startGame(host, room, page)
+  await leaveGameToLobby(page)
+
+  const publicRow = page.locator('h2:has-text("公開房間列表") + ul > li', { hasText: room.roomCode })
+  await expect(publicRow.getByRole('button', { name: '加入房間' })).toHaveCount(0)
+  await publicRow.getByRole('button', { name: '返回遊戲' }).click()
+  await expect(page).toHaveURL(new RegExp(`/game/${gameId}$`))
+
+  // Someone outside the game sees the room but no way in.
+  const outsider = await (await signedInContext(browser, '路人')).newPage()
+  await outsider.goto('/lobby')
+  await waitForHydration(outsider)
+  const outsiderRow = outsider.locator('h2:has-text("公開房間列表") + ul > li', { hasText: room.roomCode })
+  await expect(outsiderRow).toContainText('狀態：playing')
+  await expect(outsiderRow.getByRole('button')).toHaveCount(0)
+})
+
 test('creating a room after leaving a game stays in the new room', async ({ browser }) => {
-  const { host, room, page } = await privateRoomWithWaitingPlayer(browser)
+  const { host, room, page } = await roomWithWaitingPlayer(browser)
   await startGame(host, room, page)
   await leaveGameToLobby(page)
 
@@ -109,6 +128,6 @@ test('a private room stays out of the public list when its updates reach the lob
 
   await expect(page.getByRole('heading', { name: '我的房間' })).toBeVisible()
   await page.waitForTimeout(1000)
-  await expect(page.getByText('目前沒有公開房間')).toBeVisible()
+  // Other tests leave public rooms behind, so check this room only: listed once, under "my rooms".
   await expect(page.getByText(`房間代碼：${roomCode}`)).toHaveCount(1)
 })
