@@ -11,6 +11,7 @@ export interface RoomSocketClient {
 
 export interface UseRoomReturn {
   rooms: Ref<Room[]>
+  myRooms: Ref<Room[]>
   currentRoom: Ref<Room | null>
   chatMessages: Ref<ChatMessage[]>
   socketErrors: Ref<ServerError[]>
@@ -58,14 +59,41 @@ export function joinCurrentSocketRoom(socket: RoomSocketClient, room: Room | nul
   }
 }
 
+export interface RoomState {
+  /** Public rooms only, as GET /api/rooms lists them. */
+  rooms: Ref<Room[]>
+  /** Rooms the signed-in player can return to, private ones included. */
+  myRooms: Ref<Room[]>
+  currentRoom: Ref<Room | null>
+  chatMessages: Ref<ChatMessage[]>
+  socketErrors: Ref<ServerError[]>
+}
+
+/** The shared room state, also reset from outside useRoom when the signed-in player changes. */
+export function useRoomState(): RoomState {
+  return {
+    rooms: useState<Room[]>('sj-room-list', () => []),
+    myRooms: useState<Room[]>('sj-my-room-list', () => []),
+    currentRoom: useState<Room | null>('sj-current-room', () => null),
+    chatMessages: useState<ChatMessage[]>('sj-room-chat-messages', () => []),
+    socketErrors: useState<ServerError[]>('sj-room-socket-errors', () => [])
+  }
+}
+
+/** Forget the room lists, current room, chat and errors, which belong to the player who was signed in. */
+export function resetRoomState(state: RoomState): void {
+  state.rooms.value = []
+  state.myRooms.value = []
+  state.currentRoom.value = null
+  state.chatMessages.value = []
+  state.socketErrors.value = []
+}
+
 /**
  * Room / lobby composable (REST + Socket.io live updates).
  */
 export function useRoom(): UseRoomReturn {
-  const rooms = useState<Room[]>('sj-room-list', () => [])
-  const currentRoom = useState<Room | null>('sj-current-room', () => null)
-  const chatMessages = useState<ChatMessage[]>('sj-room-chat-messages', () => [])
-  const socketErrors = useState<ServerError[]>('sj-room-socket-errors', () => [])
+  const { rooms, myRooms, currentRoom, chatMessages, socketErrors } = useRoomState()
   const { player } = useAuth()
   // SSR 時 $fetch 不會帶上瀏覽器 cookie，內部 API 會被判為未登入
   const requestFetch = useRequestFetch()
@@ -166,7 +194,8 @@ export function useRoom(): UseRoomReturn {
 
   // Rooms the player can return to, private ones included; kept apart from the public list.
   async function fetchMyRooms(): Promise<Room[]> {
-    return await requestFetch<Room[]>('/api/rooms/mine')
+    myRooms.value = await requestFetch<Room[]>('/api/rooms/mine')
+    return myRooms.value
   }
 
   //個別房間
@@ -257,6 +286,7 @@ export function useRoom(): UseRoomReturn {
 
   return {
     rooms,
+    myRooms,
     currentRoom,
     chatMessages,
     socketErrors,

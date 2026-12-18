@@ -69,3 +69,21 @@ test('creating a room after leaving a game stays in the new room', async ({ brow
   await expect(page).toHaveURL(new RegExp(`${newRoomPath}$`))
   await expect(page.getByText('狀態：waiting')).toBeVisible()
 })
+
+test('logging out inside a private room does not leave it in the lobby lists', async ({ page }) => {
+  await page.goto('/login')
+  await waitForHydration(page)
+  await page.getByPlaceholder('輸入暱稱').fill('私房')
+  await page.getByRole('button', { name: '以暱稱遊玩' }).click()
+  await expect(page).toHaveURL(/\/lobby$/)
+  await page.getByRole('button', { name: '建立私人房間' }).click()
+  await expect(page).toHaveURL(/\/room\//)
+  const roomCode = (await page.getByText('房間碼：').innerText()).replace('房間碼：', '')
+
+  await page.getByRole('button', { name: '登出' }).click()
+
+  await expect(page).toHaveURL(/\/lobby$/)
+  await expect(page.getByText('目前沒有公開房間')).toBeVisible()
+  await expect(page.getByText(roomCode)).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: '我的房間' })).toHaveCount(0)
+})

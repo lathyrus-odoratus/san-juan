@@ -3,12 +3,12 @@ import { useRoom } from '../composables/useRoom';
 import type { RoomVisibility } from '~~/types/room'
 const { player } = useAuth()
 
-const { rooms, fetchRooms, fetchMyRooms, createRoom, joinRoom } = useRoom();
+const { rooms, myRooms, fetchRooms, fetchMyRooms, createRoom, joinRoom } = useRoom();
 
 // 取得房間列表
 await useAsyncData('lobby-rooms', () => fetchRooms())
 // 取得自己所在的房間（含私人房間），讓離開的玩家可以回去
-const { data: myRooms } = await useAsyncData('lobby-my-rooms', () => fetchMyRooms(), { default: () => [] })
+await useAsyncData('lobby-my-rooms', () => fetchMyRooms())
 
 //按鈕狀態
 const disabledButton = ref(false);

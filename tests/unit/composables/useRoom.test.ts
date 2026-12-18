@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { joinCurrentSocketRoom, joinSocketRoom, nextCurrentRoom, type RoomSocketClient } from '~~/app/composables/useRoom'
+import { ref } from 'vue'
+import { joinCurrentSocketRoom, joinSocketRoom, nextCurrentRoom, resetRoomState, type RoomSocketClient } from '~~/app/composables/useRoom'
 import type { Room } from '~~/types/room'
 
 function room(roomId = 'room-1'): Room {
@@ -86,5 +87,25 @@ describe('nextCurrentRoom', () => {
     const arriving = room('arriving')
 
     expect(nextCurrentRoom(null, arriving, false)).toBe(arriving)
+  })
+})
+
+describe('resetRoomState', () => {
+  it('forgets the room lists, room, chat and errors of the previous player', () => {
+    const state = {
+      rooms: ref([room('public-room')]),
+      myRooms: ref([{ ...room('my-room'), visibility: 'private' as const }]),
+      currentRoom: ref<Room | null>(room('my-room')),
+      chatMessages: ref([{ playerId: 'guest-a', username: '甲', content: '嗨', sentAt: 1 }]),
+      socketErrors: ref([{ code: 'ILLEGAL_ACTION', message: 'nope' }])
+    }
+
+    resetRoomState(state)
+
+    expect(state.currentRoom.value).toBeNull()
+    expect(state.chatMessages.value).toEqual([])
+    expect(state.socketErrors.value).toEqual([])
+    expect(state.rooms.value).toEqual([])
+    expect(state.myRooms.value).toEqual([])
   })
 })

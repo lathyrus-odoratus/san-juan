@@ -77,3 +77,34 @@ test('a session check answered after login does not log the player out', async (
   await page.waitForTimeout(500)
   await expect(page.getByRole('button', { name: '登出' })).toBeVisible()
 })
+
+test('someone else signing in on the same tab acts as themselves over the socket', async ({ page }) => {
+  // 甲 opens a room and chats, so the socket connects as 甲.
+  await page.goto('/login')
+  await waitForHydration(page)
+  await page.getByPlaceholder('輸入暱稱').fill('甲')
+  await page.getByRole('button', { name: '以暱稱遊玩' }).click()
+  await expect(page).toHaveURL(/\/lobby$/)
+  await page.getByRole('button', { name: '建立私人房間' }).click()
+  await expect(page).toHaveURL(/\/room\//)
+  await page.getByPlaceholder('輸入訊息…').fill('我是甲')
+  await page.getByRole('button', { name: '送出' }).click()
+  await expect(page.getByText('我是甲')).toBeVisible()
+
+  // 甲 logs out and 乙 logs in without reloading the tab.
+  await page.getByRole('button', { name: '登出' }).click()
+  await page.getByRole('link', { name: '登入' }).click()
+  await page.getByRole('button', { name: '不是我，清除這個暱稱' }).click()
+  await page.getByPlaceholder('輸入暱稱').fill('乙')
+  await page.getByRole('button', { name: '以暱稱遊玩' }).click()
+  await expect(page).toHaveURL(/\/lobby$/)
+  await page.getByRole('button', { name: '建立私人房間' }).click()
+  await expect(page).toHaveURL(/\/room\//)
+
+  // The server must see 乙, who is seated in this room, not 甲.
+  await page.getByPlaceholder('輸入訊息…').fill('我是乙')
+  await page.getByRole('button', { name: '送出' }).click()
+  await expect(page.getByText('我是乙')).toBeVisible()
+  await expect(page.getByText('我是甲')).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
