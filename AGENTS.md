@@ -18,7 +18,7 @@
 
 ### 常用指令
 
-- `npm run dev`：啟動 Nuxt 開發伺服器（預設 port 3000）
+- `npm run dev`：啟動 Nuxt 開發伺服器（預設 port 3000，`.env` 的 `PORT` 可覆寫）
 - `npm run build`：建置專案
 - `npm run preview`：預覽正式環境建置結果
 - `npm run generate`：靜態匯出

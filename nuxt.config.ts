@@ -4,6 +4,11 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  // nuxi only reads PORT from the shell; .env is loaded before this file is evaluated,
+  // so reading it here lets PORT in .env choose the dev server port too.
+  devServer: {
+    port: Number(process.env.PORT) || 3000
+  },
   vite: {
     plugins: [
       tailwindcss(),

@@ -18,14 +18,14 @@
 
 ```bash
 npm install
-npm run dev      # 開發伺服器 http://localhost:3000
+npm run dev      # 開發伺服器 http://localhost:3000（可在 .env 設 PORT 改 port）
 ```
 
 ### 完整指令
 
 | 指令 | 說明 |
 |------|------|
-| `npm run dev` | 啟動開發伺服器（port 3000） |
+| `npm run dev` | 啟動開發伺服器（預設 port 3000，`.env` 的 `PORT` 可覆寫） |
 | `npm run build` | 正式環境建置 |
 | `npm run preview` | 預覽正式環境建置結果 |
 | `npm run lint` | ESLint 檢查 |
