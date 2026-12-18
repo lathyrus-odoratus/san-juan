@@ -38,6 +38,7 @@
     "@vue/compiler-sfc": "3.5.39"
   },
   "devDependencies": {
+    "@iconify-json/lucide": "^1.2.168",
     "@nuxt/test-utils": "^4.0.3",
     "@playwright/test": "^1.60.0",
     "@types/node": "^26.1.0",
