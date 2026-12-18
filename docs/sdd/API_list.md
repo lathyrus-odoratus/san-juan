@@ -18,6 +18,21 @@
 | POST | `/api/users/forget-password` | 忘記密碼 |
 | PUT | `/api/users/reset-password` | 重設密碼 |
 
+#### 現行登入 API（Discord／暱稱）
+
+登入狀態存在加密的 httpOnly cookie `sj_session`。上次登入存在 `sj_last_login`（30 天），登出後仍保留，見 SDD 5.1。
+
+| 方法 | 路徑 | 說明 |
+|------|------|------|
+| GET | `/api/auth/discord/login` | 導向 Discord 授權頁 |
+| GET | `/api/auth/discord/callback` | Discord 授權回呼，建立 session 並記住上次登入；失敗導回 `/login?error=AUTH_ERROR` |
+| POST | `/api/auth/guest/login` | 以暱稱登入（1–20 字元），回傳 `PlayerProfile`；已用 Discord 登入時回 `409 ALREADY_LOGGED_IN` |
+| POST | `/api/auth/guest/resume` | 以上次的暱稱繼續，沿用同一個 `playerId`；沒有上次的暱稱紀錄回 `404 NO_LAST_LOGIN`，已用 Discord 登入回 `409 ALREADY_LOGGED_IN` |
+| GET | `/api/auth/last-login` | 回傳 `{ lastLogin: { provider, username } \| null }`，不含 `playerId` |
+| DELETE | `/api/auth/last-login` | 清除上次登入紀錄（「不是我」） |
+| POST | `/api/auth/logout` | 結束登入 session，保留上次登入紀錄 |
+| GET | `/api/users/info` | 取得目前登入的 `PlayerProfile`；未登入回 `401 AUTH_ERROR` |
+
 ### 大廳 / 房間（Lobby / Room）
 
 | 方法 | 路徑 | 說明 |

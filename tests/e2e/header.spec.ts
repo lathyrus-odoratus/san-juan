@@ -1,12 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-
-/** Resolves once Nuxt has mounted and finished hydrating the current page. */
-async function waitForHydration(page: Page): Promise<void> {
-  await page.waitForFunction(() => {
-    const app = (document.querySelector('#__nuxt') as (Element & { __vue_app__?: { $nuxt?: { isHydrating?: boolean } } }) | null)?.__vue_app__
-    return app?.$nuxt?.isHydrating === false
-  })
-}
+import { expect, test } from '@playwright/test'
+import { waitForHydration } from './utils/hydration'
 
 test('brand in the header links back to the home page', async ({ page }) => {
   await page.goto('/login')

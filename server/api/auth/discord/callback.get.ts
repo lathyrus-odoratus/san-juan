@@ -1,4 +1,5 @@
 import { getAuthSessionConfig } from '~~/server/utils/authSession'
+import { rememberLastLogin } from '~~/server/utils/lastLogin'
 import { exchangeDiscordCode } from '~~/server/utils/discord'
 
 export default defineEventHandler(async (event) => {
@@ -17,8 +18,11 @@ export default defineEventHandler(async (event) => {
       redirectUri: config.discordRedirectUri
     })
 
-    const session = await useSession(event, getAuthSessionConfig(event))
+    const sessionConfig = getAuthSessionConfig(event)
+    const session = await useSession(event, sessionConfig)
     await session.update(profile)
+    // Lets the login page mark Discord as the last used sign-in after logout.
+    await rememberLastLogin(event, profile, sessionConfig.password)
 
     return sendRedirect(event, '/lobby')
   }

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { createError, defineEventHandler, readBody, useSession } from 'h3'
 import { getAuthSessionConfig } from '~~/server/utils/authSession'
+import { rememberLastLogin } from '~~/server/utils/lastLogin'
 import type { PlayerProfile } from '~~/types/player'
 
 export default defineEventHandler(async (event): Promise<PlayerProfile> => {
@@ -39,7 +40,9 @@ export default defineEventHandler(async (event): Promise<PlayerProfile> => {
 
     // 更新 session 物件
     await session.update(profile)
-  
+    // 記住這次登入，登出後可在登入頁以同一個 playerId 繼續
+    await rememberLastLogin(event, profile, getAuthSessionConfig(event).password)
+
     // 回傳 profile
     return profile;
 })

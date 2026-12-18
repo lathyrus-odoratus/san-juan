@@ -40,13 +40,24 @@ Software Design Document (SDD) v0.1
 ## 4. 使用者角色
 - `Guest`：未登入，可查看首頁/規則摘要。
 - `Discord Player`：已 Discord 登入，可建立或加入房間、進行遊戲。
+- `Nickname Player`：以暱稱登入，權限同 `Discord Player`。程式中 `provider` 為 `'guest'`，與上面未登入的 `Guest` 不同。
 - `Room Host`：建立房間者，負責開局設定與流程控制（V0.1 可先由 Host 驅動回合推進）。
 
 ## 5. 功能需求（V0.1）
 ## 5.1 身份與登入
-- 使用 Discord OAuth2 登入。
-- 取得並保存最小身份資訊：`playerId`, `username`, `avatar`.
-- 可登出並清除本地快取身份。
+- 兩種登入方式：Discord OAuth2，或輸入 1–20 個字元的暱稱。
+- 取得並保存最小身份資訊：`playerId`, `provider`, `username`, `avatar`。
+  - Discord 玩家的 `playerId` 是 Discord 使用者 ID，每次登入都相同。
+  - 暱稱玩家的 `playerId` 是第一次登入時由伺服器產生的 UUID。
+- 登入狀態存在加密的 httpOnly session cookie（`sj_session`）。房間與對局只依 `playerId` 辨識玩家，不看暱稱。
+- 登出只結束登入狀態，不清除身份：
+  - 伺服器另以加密的 httpOnly cookie（`sj_last_login`）記住上次的登入方式、`playerId` 與名稱。每次登入或登出都會更新，保留 30 天。
+  - 登入頁依上次登入方式提示。上次用暱稱時，提供「以『暱稱』繼續」，沿用同一個 `playerId`，可回到原本的房間與對局；另提供「不是我，清除這個暱稱」刪除這筆紀錄。上次用 Discord 時，在 Discord 按鈕標示「上次使用」。
+  - 登入頁只拿到上次的登入方式與名稱，`playerId` 只留在伺服器。
+- 限制：
+  - 只在同一個瀏覽器有效。換裝置或清除 cookie 後，暱稱身份無法找回。
+  - 同一個瀏覽器的下一位使用者也能以上次的暱稱繼續，因此必須提供清除選項。
+- 伺服器不接受用戶端自行提供的 `playerId`，避免冒用他人座位。
 
 ## 5.2 房間與對局管理
 - 建立房間：固定 4 人、可選擇公開/私有（私有用 room code）。
@@ -86,6 +97,7 @@ Software Design Document (SDD) v0.1
 - 可測試性：狀態機與規則判定需有 deterministic 測試（固定 seed）。
 - 效能：單局狀態序列化/反序列化在一般桌機 < 50ms。
 - 安全性：OAuth token 不落地 LocalStorage（僅 session memory 或 secure cookie）。
+- 安全性：登入身份（`sj_session`、`sj_last_login`）以 session secret 加密存在 httpOnly cookie，用戶端無法讀取或竄改 `playerId`。
 
 ## 7. 資料設計
 ## 7.1 專案內 JSON（靜態）
@@ -136,12 +148,14 @@ Software Design Document (SDD) v0.1
 - `app/pages/`：`index`, `login`, `lobby`, `room/[id]`, `game/[id]`
 - `app/components/`：桌面 UI 元件、手牌區、建築區、角色操作區
 - `app/composables/`：
-- `useAuth.ts`（Discord 身份）
+- `useAuth.ts`（Discord／暱稱身份）
 - `useRoom.ts`（房間狀態）
 - `useGameEngine.ts`（規則與狀態機）
 - `usePersistence.ts`（LocalStorage 存取與 migrate）
 - `useOnboarding.ts`（介面導覽狀態）
 - `server/api/auth/discord/callback.ts`：OAuth token exchange
+- `server/api/auth/guest/`：暱稱登入（`login`）與以上次暱稱繼續（`resume`）
+- `server/utils/lastLogin.ts`：記住上次登入（`sj_last_login`）
 - `data/`：遊戲 JSON
 - `types/`：`game.ts`, `room.ts`, `player.ts`, `events.ts`
 
