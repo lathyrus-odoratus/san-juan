@@ -17,9 +17,9 @@ function room(roomId = 'room-1'): Room {
   }
 }
 
-function socket(connected: boolean): RoomSocketClient {
+function socket(active: boolean): RoomSocketClient {
   return {
-    connected,
+    active,
     connect: vi.fn(),
     emit: vi.fn()
   }
@@ -32,6 +32,15 @@ describe('useRoom socket helpers', () => {
     joinSocketRoom(gameSocket, 'room-1')
 
     expect(gameSocket.connect).toHaveBeenCalledOnce()
+    expect(gameSocket.emit).toHaveBeenCalledWith('client:join_room', { roomId: 'room-1' })
+  })
+
+  it('does not connect again while the socket is still connecting', () => {
+    const gameSocket = socket(true)
+
+    joinSocketRoom(gameSocket, 'room-1')
+
+    expect(gameSocket.connect).not.toHaveBeenCalled()
     expect(gameSocket.emit).toHaveBeenCalledWith('client:join_room', { roomId: 'room-1' })
   })
 

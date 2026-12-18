@@ -47,7 +47,8 @@ export function useGame(gameId: Ref<string>): UseGameReturn {
       const state = await $fetch<GameSnapshot>(`/api/games/${gameId.value}/state`)
       applySnapshot(state)
       loadError.value = null
-      if (!$gameSocket.connected) {
+      // Not while connecting: a second CONNECT packet makes the server close the connection.
+      if (!$gameSocket.active) {
         $gameSocket.connect()
       }
       $gameSocket.emit('client:join_room', { roomId: state.roomId })

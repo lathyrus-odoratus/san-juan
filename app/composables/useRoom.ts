@@ -3,7 +3,8 @@ import type { ChatMessage, ServerError } from '~~/types/events'
 import type { Room, RoomVisibility } from '~~/types/room'
 
 export interface RoomSocketClient {
-  connected: boolean
+  /** Connected or still connecting; connecting again would send a second CONNECT packet. */
+  active: boolean
   connect: () => void
   emit: (event: 'client:join_room' | 'client:leave_room', payload: { roomId: string }) => void
 }
@@ -26,7 +27,9 @@ export interface UseRoomReturn {
 }
 
 export function joinSocketRoom(socket: RoomSocketClient, roomId: string): void {
-  if (!socket.connected) {
+  // A second connect() while the first is still under way sends another CONNECT packet;
+  // if the first has finished by then, the server closes the whole connection.
+  if (!socket.active) {
     socket.connect()
   }
   socket.emit('client:join_room', { roomId })
@@ -245,7 +248,7 @@ export function useRoom(): UseRoomReturn {
     }
 
     const { $gameSocket } = useNuxtApp()
-    if (!$gameSocket.connected) {
+    if (!$gameSocket.active) {
       $gameSocket.connect()
     }
 
