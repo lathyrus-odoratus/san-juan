@@ -12,7 +12,6 @@
   - 驗證只有輪到自己才開啟操作彈窗，隱藏後可重新開啟。中途刷新能恢復對局。
   - 驗證有人蓋滿 12 棟時於建築階段結束後結算。測試期間避免重新部署清除牌局。
 - [ ] **補做仍無驗收紀錄的 API 與等待室流程**。確認登入後建立或加入房間時連上 `/game` namespace，收到 `server:room_joined` 並更新房間狀態。確認 API foundation 與等待室 UI 的使用者驗收是否已完成。
-- [ ] **確認 NAS registry 連線與部署狀態**。請 Parsons 核對 `registry.parsons125.in` 與 NAS 測試站版本。歷史紀錄顯示 Mirror to NAS 曾逾時。
 
 ## 中優先
 
@@ -25,6 +24,7 @@
 - [ ] **同步文件與實作**。SDD 補上 server-authoritative 與部署後的狀態行為，API 清單反映合併後的 `client:build` 和 `client:discard`，遊戲流程計畫補登 #18 完成項目及現行刷新恢復方式。
 - [ ] **限制房間 Socket 訂閱及廣播內容**。加入訂閱時驗證房間成員資格，依收件人裁切手牌、牌堆等私人資訊，讓合法操作只看到所需的牌。
 - [ ] **補齊 E2E**。Discord 登入到大廳、建立／加入／開始遊戲、完整一輪 smoke test、首次導覽。檢查 UI 分支相關 E2E 結果或補記無法執行的原因。
+- [ ] **確認 NAS registry 連線與部署狀態**。請 Parsons 核對 `registry.parsons125.in` 與 NAS 測試站版本。登入 NAS registry 持續逾時，CI 的 `nas-deploy` job 已先註解掉，確認連線後再取消註解。
 
 ## 低優先
 
