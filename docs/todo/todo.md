@@ -4,6 +4,10 @@
 
 ## 高優先
 
+- [ ] **清掉 CI 的 annotation 警告**。[CI run 50335597820](https://github.com/lathyrus-odoratus/san-juan/actions/runs/50335597820)（2026-12-19）有 7 個 warning 和 1 個 notice。
+  - Node 20 淘汰（3 個 warning，每個 job 一個）：`actions/checkout@v4` 和 `actions/setup-node@v4` 以 Node 20 為 runtime，目前被 GitHub 強制改用 Node 24 執行。升級到新版，2026-12-19 查到的最新版是 checkout `v7.0.1`、setup-node `v7.2.0`。`actions/upload-artifact@v4` 只在 E2E 失敗時執行，這次沒有警告，但問題相同，一併升級（最新版 `v7.0.2`）。升級前先看各 action 的 release notes 有無不相容的變更。原低優先的「更新使用 Node 20 runtime 的 GitHub Actions」併入此項。
+  - ESLint `vue/first-attribute-linebreak`（4 個 warning）：`app/pages/game/[id].vue` 第 127、130、134、172 行，第一個屬性前缺換行，`npx eslint --fix 'app/pages/game/[id].vue'` 可自動修正。也就是本機 `npm run lint` 一直出現的 4 個 warning。
+  - Playwright Run Summary（1 個 notice）：E2E 結果摘要（15 passed），不需處理。
 - [ ] **整理首頁與大廳的分工及導覽**。釐清首頁入口與大廳房間管理的定位，補上輸入房間碼的加入入口，確認對局中誤點品牌連結的行為。見 [#29](https://github.com/lathyrus-odoratus/san-juan/issues/29)。
 - [ ] **讓遊戲頁填滿視窗**。處理共用 header 和外層容器造成的多餘高度，驗證手機版是否符合單欄直向規格。
 - [ ] **在 `sj.miao-bao.cc` 用四個 Discord 帳號驗收完整一局**。
@@ -34,7 +38,6 @@
 - [ ] **補城市建築特殊效果**。原清單列有 Smithy、Quarry、Library、Chapel、Market Stand 等，逐項對照引擎及規則後補齊。
 - [ ] **確認擴充新增的四張生產建築種類並加入資料與測試**。另對照實體牌確認五張價格牌數值。
 - [ ] **補 Socket.io plugin 掛載的自動化測試**，並核對 OAuth callback 測試是否涵蓋規範要求的 Nuxt 整合情境。
-- [ ] **更新使用 Node 20 runtime 的 GitHub Actions**。檢查 checkout、setup-node 等 action 的版本。
 - [ ] **開發用四座位切換模式**。單個瀏覽器可在 `npm run dev` 切換座位。
 - [ ] **回顧早期靜態版面草稿是否仍有必要**。早期 5/15 紀錄把 `app/app.vue` 的粗略骨架標為延後，後續已建各頁與 layout。
 - [ ] **補登等待室改版的驗收與 Git 交付紀錄**。確認歷史分支的 UI 驗收、啟動方式與驗收重點，以及是否已提供 commit message 與 MR 描述。
