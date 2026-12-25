@@ -35,6 +35,7 @@ interface BuildingCard {
   vp: number
   count: number
   goodType?: keyof PriceCard
+  tags: string[]
 }
 
 interface BuildingsFile {
@@ -47,11 +48,13 @@ interface RulesConfig {
   handLimit: number
   endgameBuildingCount: number
   monuments: string[]
+  expansionEnabled: boolean
 }
 
 const buildings = buildingsData as BuildingsFile
 const rules = rulesConfig as RulesConfig
 const STARTING_BUILDING_ID = 'indigo_plant'
+const EXPANSION_TAG = 'expansion'
 // Trading house tiles from the base game; one is revealed per Trader phase.
 const PRICE_CARDS: PriceCard[] = [
   { indigo: 1, sugar: 1, tobacco: 1, coffee: 2, silver: 2 },
@@ -692,7 +695,9 @@ function hasPlayer(state: GameSnapshot, playerId: string): boolean {
 }
 
 function createDeck(): string[] {
-  return buildings.cards.flatMap(card => Array.from({ length: card.count }, () => card.id))
+  return buildings.cards
+    .filter(card => rules.expansionEnabled || !card.tags.includes(EXPANSION_TAG))
+    .flatMap(card => Array.from({ length: card.count }, () => card.id))
 }
 
 function removeStartingBuildings(deck: string[], count: number): void {

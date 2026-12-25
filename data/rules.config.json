@@ -10,7 +10,7 @@
   "goods": ["indigo", "sugar", "tobacco", "coffee", "silver"],
   "guildHallScoring": "v2",
   "monuments": ["statue", "victory_column", "hero"],
-  "expansionEnabled": true,
+  "expansionEnabled": false,
   "expectedCardCount": {
     "base": 110,
     "expansion": 30,

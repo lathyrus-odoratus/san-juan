@@ -58,7 +58,7 @@ describe('gameStore', () => {
     expect(snapshot.players.every(gamePlayer => gamePlayer.hand.length === 4)).toBe(true)
     expect(snapshot.players.every(gamePlayer => gamePlayer.buildings.length === 1)).toBe(true)
     expect(snapshot.players.every(gamePlayer => gamePlayer.buildings[0] === 'indigo_plant')).toBe(true)
-    expect(snapshot.deckState).toHaveLength(120)
+    expect(snapshot.deckState).toHaveLength(90)
     expect(snapshot.discardState).toEqual([])
   })
 
