@@ -94,9 +94,12 @@ function say(room: Room, content: string): void {
   emitChatMessage(room.roomId, { playerId: 'host', username: 'player-host', content, sentAt: 1 })
 }
 
+async function request(path: string, playerId: string): Promise<Response> {
+  return fetch(`${baseUrl}${path}`, { method: 'POST', headers: { 'x-test-player': playerId } })
+}
+
 async function post(path: string, playerId: string): Promise<void> {
-  const response = await fetch(`${baseUrl}${path}`, { method: 'POST', headers: { 'x-test-player': playerId } })
-  expect(response.status).toBe(200)
+  expect((await request(path, playerId)).status).toBe(200)
 }
 
 function createRoomWithGuest(): Room {
@@ -265,50 +268,35 @@ describe('losing the seat in a room', () => {
 
     expect(chatContents(guest)).toEqual(['still here'])
   })
+})
 
-  it('does not subscribe a kicked player again through a game action', async () => {
+describe('keeping every seat while the room is playing', () => {
+  it.each([
+    { what: 'the host leaving', path: 'leave', playerId: 'host' },
+    { what: 'another player leaving', path: 'leave', playerId: 'guest' },
+    { what: 'the host kicking a player', path: 'kick/guest', playerId: 'host' }
+  ])('rejects $what, and the game goes on for everyone', async ({ path, playerId }) => {
     const room = startFullGame()
     const host = await subscribe('host', room.roomId)
     const guest = await subscribe('guest', room.roomId)
-    await post(`/api/rooms/${room.roomId}/kick/guest`, 'host')
 
-    host.emit('client:select_role', { gameId: room.gameId!, role: 'Prospector' })
-    await settle(host)
-    guest.emit('client:skip_action', { gameId: room.gameId! })
-    await settle(guest)
-    say(getRoom(room.roomId), 'after action')
-    await settle(guest)
+    const response = await request(`/api/rooms/${room.roomId}/${path}`, playerId)
+    await Promise.all([host, guest].map(settle))
 
-    expect(chatContents(guest)).toEqual([])
-    expect(eventNames(guest)).not.toContain('server:game_state_updated')
-    expect(eventNames(host)).toContain('server:game_state_updated')
-  })
-
-  it('sends no game state to a kicked player who connects again', async () => {
-    const room = startFullGame()
-    const host = await subscribe('host', room.roomId)
-    await post(`/api/rooms/${room.roomId}/kick/guest`, 'host')
-    const guest = await subscribe('guest', room.roomId)
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({ statusMessage: 'ROOM_SEATS_LOCKED' })
+    expect(getRoom(room.roomId)).toEqual(room)
+    for (const client of [host, guest]) {
+      expect(eventNames(client)).toEqual(['server:room_joined'])
+    }
 
     host.emit('client:select_role', { gameId: room.gameId!, role: 'Prospector' })
     await settle(host)
     await settle(guest)
 
-    expect(eventNames(host)).toContain('server:game_state_updated')
-    expect(eventNames(guest)).toEqual(['server:error'])
-  })
-
-  it('keeps the game going for the players left behind when the host leaves', async () => {
-    const room = startFullGame()
-    const host = await subscribe('host', room.roomId)
-    const guest = await subscribe('guest', room.roomId)
-    await post(`/api/rooms/${room.roomId}/leave`, 'host')
-
-    host.emit('client:select_role', { gameId: room.gameId!, role: 'Prospector' })
-    await settle(host)
-    await settle(guest)
-
-    expect(eventNames(guest)).toContain('server:game_state_updated')
-    expect(eventNames(host)).not.toContain('server:game_state_updated')
+    for (const client of [host, guest]) {
+      expect(eventNames(client)).toContain('server:role_selected')
+      expect(eventNames(client)).toContain('server:game_state_updated')
+    }
   })
 })
