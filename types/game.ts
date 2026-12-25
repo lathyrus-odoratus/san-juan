@@ -65,7 +65,7 @@ export interface TurnState {
 }
 
 /**
- * Serialized snapshot persisted to LocalStorage (`sj.game.snapshot.v1`).
+ * The full game, hidden cards included. Only the server holds it; players receive a `GameView`.
  */
 export interface GameSnapshot {
   schemaVersion: number
@@ -77,6 +77,38 @@ export interface GameSnapshot {
   discardState: string[]
   /** Unrevealed price cards; the Trader reveals the top one and returns it to the bottom. */
   priceDeck: PriceCard[]
+  turnState: TurnState
+  phase: GamePhase
+  winner: string | null
+  updatedAt: number
+}
+
+/**
+ * One player's public state, as every player in the game sees it.
+ * `goods` has the same slot keys as `PlayerState` but only says whether a good is there.
+ */
+export interface PlayerView {
+  profile: PlayerProfile
+  handCount: number
+  buildings: string[]
+  goods: Record<string, boolean>
+}
+
+/**
+ * The game as one player may see it; the only game state that leaves the server.
+ */
+export interface GameView {
+  schemaVersion: number
+  gameId: string
+  roomId: string
+  hostPlayerId: string
+  players: PlayerView[]
+  /** The receiving player's own hand. */
+  hand: string[]
+  /** Cards the receiving player is choosing from as Councillor; empty for everyone else. */
+  councilCards: string[]
+  deckCount: number
+  discardCount: number
   turnState: TurnState
   phase: GamePhase
   winner: string | null

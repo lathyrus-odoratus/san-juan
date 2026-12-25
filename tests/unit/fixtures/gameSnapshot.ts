@@ -1,5 +1,6 @@
 import { useGameEngine } from '~~/app/composables/useGameEngine'
-import type { GameSnapshot } from '~~/types/game'
+import { createGameView } from '~~/server/utils/playerView'
+import type { GameSnapshot, GameView } from '~~/types/game'
 import type { PlayerProfile } from '~~/types/player'
 
 export const VIEWER_ID = 'you'
@@ -20,4 +21,11 @@ export function createTableSnapshot(): GameSnapshot {
   snapshot.roomId = 'room-123'
   snapshot.players[0]!.hand = ['smithy', 'market_stand', 'sugar_mill', 'tower']
   return snapshot
+}
+
+/**
+ * The table as the server sends it to `viewerId`; pass a snapshot to start from a changed game.
+ */
+export function createTableView(snapshot = createTableSnapshot(), viewerId = VIEWER_ID): GameView {
+  return createGameView(snapshot, viewerId)
 }

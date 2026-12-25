@@ -148,6 +148,16 @@ Software Design Document (SDD) v0.1
 - `winner` (nullable)
 - `updatedAt`
 
+完整的 `GameSnapshot` 只留在伺服器。送給玩家的是依收件人裁切的 `GameView`（狀態 API 與 `server:game_state_updated` 相同）：
+
+| 資訊 | 誰看得到 |
+|------|----------|
+| 自己的手牌 `hand` | 本人 |
+| 議員階段抽到的牌 `councilCards` | 正在選牌的玩家 |
+| 各玩家手牌張數 `handCount`、建築、貨物有無 | 所有玩家 |
+| 牌堆與棄牌堆張數 `deckCount`、`discardCount` | 所有玩家 |
+| 牌堆與棄牌堆內容、對手手牌、貨物是哪張牌、未翻開的價格牌 | 不送出 |
+
 ## 8. 模組切分（Nuxt）
 ## 8.1 目錄建議
 - `app/pages/`：`index`, `login`, `lobby`, `room/[id]`, `game/[id]`

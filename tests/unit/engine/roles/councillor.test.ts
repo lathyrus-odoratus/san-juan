@@ -1,8 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { dispatchGameAction } from '~~/app/composables/useGameEngine'
+import { dispatchGameAction, getCouncilCards } from '~~/app/composables/useGameEngine'
 import { createActionState, hostState, playerState } from './roleActionTestUtils'
 
 describe('Councillor action', () => {
+  it('offers five cards to the privileged player, two to others, and none out of turn', () => {
+    const state = createActionState('Councillor')
+
+    expect(getCouncilCards(state, 'host')).toEqual(['market_hall', 'quarry', 'tower', 'archive', 'prefecture'])
+    expect(getCouncilCards(state, 'p1')).toEqual([])
+
+    state.turnState.actionPlayerId = 'p1'
+    expect(getCouncilCards(state, 'p1')).toEqual(['market_hall', 'quarry'])
+    expect(getCouncilCards(state, 'host')).toEqual([])
+  })
+
+  it('offers no cards during another role', () => {
+    expect(getCouncilCards(createActionState('Builder'), 'host')).toEqual([])
+  })
+
   it('keeps one of five drawn cards for the privileged player and discards the rest', () => {
     const state = createActionState('Councillor')
     const drawnCards = state.deckState.slice(0, 5)

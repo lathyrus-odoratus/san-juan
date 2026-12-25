@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import GamePage from '~~/app/pages/game/[id].vue'
 import type { GameLoadError } from '~~/app/composables/useGame'
-import type { GameLogEntry, GameResult, GameSnapshot } from '~~/types/game'
-import { createTableSnapshot, VIEWER_ID } from '../fixtures/gameSnapshot'
+import type { GameLogEntry, GameResult, GameView } from '~~/types/game'
+import { createTableView, VIEWER_ID } from '../fixtures/gameSnapshot'
 
 const push = vi.fn()
 const { navigateTo } = vi.hoisted(() => ({ navigateTo: vi.fn() }))
@@ -24,7 +24,7 @@ vi.mock('~~/app/composables/useAuth', () => ({
 }))
 
 const game = {
-  snapshot: ref<GameSnapshot | null>(null),
+  snapshot: ref<GameView | null>(null),
   log: ref<GameLogEntry[]>([]),
   result: ref<GameResult | null>(null),
   loadError: ref<GameLoadError | null>(null),
@@ -53,7 +53,7 @@ describe('game page', () => {
     push.mockReset()
     navigateTo.mockReset()
     route.query = {}
-    game.snapshot.value = createTableSnapshot()
+    game.snapshot.value = createTableView()
     game.log.value = []
     game.result.value = null
     game.loadError.value = null
@@ -160,7 +160,7 @@ describe('game page', () => {
   })
 
   it('shows the final ranking when the game is over', () => {
-    game.snapshot.value = { ...createTableSnapshot(), phase: 'GAME_END' }
+    game.snapshot.value = { ...createTableView(), phase: 'GAME_END' }
     game.result.value = {
       gameId: 'game-123',
       isGameOver: true,

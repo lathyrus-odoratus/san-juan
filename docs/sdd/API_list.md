@@ -51,9 +51,9 @@
 
 | 方法 | 路徑 | 說明 |
 |------|------|------|
-| GET | `/api/games/:gameId/state` | 取得遊戲狀態（斷線重連用）|
+| GET | `/api/games/:gameId/state` | 取得本人看得到的遊戲狀態 `GameView`（斷線重連用，內容與 `server:game_state_updated` 相同）|
 | GET | `/api/games/:gameId/result` | 取得終局結果與分數 |
-| GET | `/api/games/:gameId/log` | 取得完整行動記錄 |
+| GET | `/api/games/:gameId/log` | 取得行動記錄；付款、保留、棄掉的牌只有張數，不含是哪張牌 |
 
 ### 維運（Ops）
 
@@ -111,7 +111,7 @@
 |  | 廣播 | 誰正在行動 |
 | `server:action_performed` | 廣播 | 玩家行動結果公告 |
 | `server:hand_updated` | 私訊 | 通知本人手牌變動 |
-| `server:game_state_updated` | 廣播 | 遊戲公開狀態同步（如果有人建築超過 12 個，進行選擇保留） |
+| `server:game_state_updated` | 私訊（每位玩家各一份） | 同步本人看得到的遊戲狀態 `GameView`：自己的手牌與輪到自己時的議員選牌；對手手牌、牌堆與棄牌堆只有張數，貨物只有有無（如果有人建築超過 12 個，進行選擇保留） |
 | `server:role_execution_complete` | 廣播 | 本角色所有玩家完成行動 |
 | `server:round_end` | 廣播 | 回合結算，移交 Governor |
 | `server:game_over` | 廣播 | 遊戲結束，公布最終分數 |

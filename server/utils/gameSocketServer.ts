@@ -7,6 +7,7 @@ import { getRoom } from '~~/server/utils/roomStore'
 import { emitChatMessage, onRoomSocketEvent } from '~~/server/utils/roomSocketEvents'
 import type { Room } from '~~/types/room'
 import { dispatchGameActionForPlayer } from '~~/server/utils/gameStore'
+import { createGameView } from '~~/server/utils/playerView'
 
 export type GameIoServer = Server<ClientToServerEvents, ServerToClientEvents>
 
@@ -233,6 +234,11 @@ function resolveGameActionError(error: unknown): ServerError {
   }
 }
 
+/** Channel reaching every open connection of one player, and nobody else. */
+function playerChannel(playerId: string): string {
+  return `player:${playerId}`
+}
+
 export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
   const gameNamespace = io.of('/game')
 
@@ -259,6 +265,12 @@ export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
   gameNamespace.on('connection', (socket) => {
     // Identity comes from the session cookie in the handshake, never from the client payload.
     const senderPromise = getAuthSessionFromRequest(socket.request).catch(() => null)
+    // Registered before any handler awaits the sender, so a player is reachable before their first action.
+    void senderPromise.then((sender) => {
+      if (sender && socket.connected) {
+        socket.join(playerChannel(sender.playerId))
+      }
+    })
 
     socket.on('client:join_room', (payload) => {
       const result = resolveJoinRoom(payload.roomId)
@@ -355,8 +367,11 @@ export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
   })
 
   function broadcastGameState(gameId: string, snapshot: GameSnapshot): void {
+    for (const { profile } of snapshot.players) {
+      gameNamespace.to(playerChannel(profile.playerId)).emit('server:game_state_updated', createGameView(snapshot, profile.playerId))
+    }
+
     const room = gameNamespace.to(snapshot.roomId)
-    room.emit('server:game_state_updated', snapshot)
 
     if (snapshot.phase === 'ROUND_ROLE_SELECTION') {
       room.emit('server:role_selection_start', { gameId, playerId: snapshot.turnState.activePlayerId })

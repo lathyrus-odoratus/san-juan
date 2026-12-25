@@ -74,7 +74,12 @@ describe('gameStore', () => {
     const snapshot = createGameForRoom(room)
     const host = player('host')
 
-    expect(getGameState(snapshot.gameId, host)).toEqual(snapshot)
+    expect(getGameState(snapshot.gameId, host)).toMatchObject({
+      gameId: snapshot.gameId,
+      phase: 'ROUND_ROLE_SELECTION',
+      hand: snapshot.players[0]!.hand,
+      turnState: snapshot.turnState
+    })
     expect(getGameResult(snapshot.gameId, host)).toEqual({
       gameId: snapshot.gameId,
       isGameOver: false,
