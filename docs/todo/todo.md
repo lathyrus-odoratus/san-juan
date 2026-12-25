@@ -8,7 +8,7 @@
 - [issue 地圖](issue-map.html)：依賴關係圖、優先順序，以及哪些可以平行開發。GitHub 不會直接顯示 HTML，請 clone 後用瀏覽器開啟；頁面會自動向 GitHub 更新完成狀態。
 - [下次 todo（2027-01-01）](1-01-todo.md)
 
-建議順序：四人驗收前的收尾（[#67](https://github.com/lathyrus-odoratus/san-juan/issues/67)、[#34](https://github.com/lathyrus-odoratus/san-juan/issues/34)、[#36](https://github.com/lathyrus-odoratus/san-juan/issues/36)）→ 四帳號驗收（[#37](https://github.com/lathyrus-odoratus/san-juan/issues/37)）→ 離線與收場（[#69](https://github.com/lathyrus-odoratus/san-juan/issues/69) → [#49](https://github.com/lathyrus-odoratus/san-juan/issues/49)、[#71](https://github.com/lathyrus-odoratus/san-juan/issues/71) → [#70](https://github.com/lathyrus-odoratus/san-juan/issues/70)），同時進行建築效果（[#38](https://github.com/lathyrus-odoratus/san-juan/issues/38)–[#45](https://github.com/lathyrus-odoratus/san-juan/issues/45)，先完成 [#51](https://github.com/lathyrus-odoratus/san-juan/issues/51)）→ 其餘。完整排法見 issue 地圖。
+建議順序：四帳號驗收（[#37](https://github.com/lathyrus-odoratus/san-juan/issues/37)，前置已完成；[#36](https://github.com/lathyrus-odoratus/san-juan/issues/36) 可同時做）→ 離線與收場（[#69](https://github.com/lathyrus-odoratus/san-juan/issues/69) → [#49](https://github.com/lathyrus-odoratus/san-juan/issues/49)、[#71](https://github.com/lathyrus-odoratus/san-juan/issues/71) → [#70](https://github.com/lathyrus-odoratus/san-juan/issues/70)），同時進行建築效果（[#38](https://github.com/lathyrus-odoratus/san-juan/issues/38)–[#45](https://github.com/lathyrus-odoratus/san-juan/issues/45)，先完成 [#51](https://github.com/lathyrus-odoratus/san-juan/issues/51)）→ 其餘。完整排法見 issue 地圖。
 
 ## 待釐清
 
@@ -28,6 +28,9 @@
 
 | 日期 | 已完成事項 | 依據 |
 | --- | --- | --- |
+| 2026-12-26 | 開發用測試玩家切換：`npm run dev` 時用一個瀏覽器就能開四人局，並切換成玩家 1–4。正式建置不包含此功能，由 CI 檢查。 | `7cb8a2c`（[#35](https://github.com/lathyrus-odoratus/san-juan/issues/35)） |
+| 2026-12-26 | 對局頁填滿視窗並移除共用 header，各種寬度都不會左右捲動，懸停玩家卡片時版面不再跳動。窄螢幕要不要固定顯示玩家資訊，由 [#72](https://github.com/lathyrus-odoratus/san-juan/issues/72) 決定。 | `4aa973f`（PR #74、[#34](https://github.com/lathyrus-odoratus/san-juan/issues/34)） |
+| 2026-12-26 | 對局中確認後可離開牌桌並保留座位；開局後伺服器拒絕離開房間與踢人。 | `5dcdca4`（PR #73、[#67](https://github.com/lathyrus-odoratus/san-juan/issues/67)） |
 | 2026-12-26 | 訂閱房間時驗證成員資格：只有房間成員收得到更新、聊天與對局廣播，被踢出或離開後所有連線立即停止接收。 | `70ac76e`（PR #68、[#33](https://github.com/lathyrus-odoratus/san-juan/issues/33)） |
 | 2026-12-26 | 對局狀態只送玩家看得到的資訊：對手手牌與牌堆只有張數，議員的選牌只有本人看得到。洗牌順序仍可能被推算，由 [#65](https://github.com/lathyrus-odoratus/san-juan/issues/65) 追蹤。 | `faf4992`（PR #66、[#32](https://github.com/lathyrus-odoratus/san-juan/issues/32)） |
 | 2026-12-26 | 決定有人離開對局時的處理：離開牌桌需本人確認，座位保留，對局中不能踢人；可提前結束並選擇計分或作廢；全員離線 30 分鐘自動作廢；等待室離線 2 分鐘讓出座位，房主離線則關閉房間。 | [#67](https://github.com/lathyrus-odoratus/san-juan/issues/67)、[#49](https://github.com/lathyrus-odoratus/san-juan/issues/49)、[#69](https://github.com/lathyrus-odoratus/san-juan/issues/69)–[#71](https://github.com/lathyrus-odoratus/san-juan/issues/71) |
