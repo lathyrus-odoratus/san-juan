@@ -404,12 +404,10 @@ export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
 
   function broadcastGameState(gameId: string, snapshot: GameSnapshot): void {
     for (const { profile } of snapshot.players) {
-      // A seated player gets the state even before subscribing. Without a seat, only a connection
-      // still subscribed does: the players left behind when the host closed the room mid-game.
-      const isSeated = resolveJoinRoom(profile, snapshot.roomId).type === 'room_joined'
+      // Seats are fixed while playing, so every player gets the state, even before subscribing.
       const view = createGameView(snapshot, profile.playerId)
       for (const socket of gameNamespace.sockets.values()) {
-        if (socket.data.playerId === profile.playerId && (isSeated || socket.rooms.has(snapshot.roomId))) {
+        if (socket.data.playerId === profile.playerId) {
           socket.emit('server:game_state_updated', view)
         }
       }

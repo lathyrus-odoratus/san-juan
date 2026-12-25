@@ -72,6 +72,13 @@ function requireRoomHost(room: Room, player: PlayerProfile): void {
   }
 }
 
+/** Seats are fixed once the game starts: the engine has no rules for playing on with fewer players. */
+function requireUnlockedSeats(room: Room): void {
+  if (room.status === 'playing') {
+    throw createError({ statusCode: 409, statusMessage: 'ROOM_SEATS_LOCKED' })
+  }
+}
+
 function normalizeVisibility(value: unknown): RoomVisibility {
   if (value === 'private') {
     return 'private'
@@ -154,6 +161,8 @@ export function leaveRoom(roomIdOrCode: string, player: PlayerProfile): Room {
     throw createError({ statusCode: 403, statusMessage: 'NOT_IN_ROOM' })
   }
 
+  requireUnlockedSeats(room)
+
   if (room.hostPlayerId === player.playerId) {
     return cloneRoom(touchRoom({
       ...room,
@@ -193,6 +202,7 @@ export function setPlayerReady(roomIdOrCode: string, player: PlayerProfile, requ
 export function kickPlayer(roomIdOrCode: string, playerId: string, host: PlayerProfile): Room {
   const room = requireRoom(roomIdOrCode)
   requireRoomHost(room, host)
+  requireUnlockedSeats(room)
 
   if (playerId === room.hostPlayerId) {
     throw createError({ statusCode: 400, statusMessage: 'CANNOT_KICK_HOST' })

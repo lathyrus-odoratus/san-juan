@@ -69,6 +69,7 @@ describe('game page', () => {
     await clickButton(wrapper, '離開遊戲')
 
     expect(wrapper.text()).toContain('確認離開遊戲？')
+    expect(wrapper.text()).toContain('牌局會保留在伺服器上，之後可以從房間回到遊戲繼續。')
     expect(navigateTo).not.toHaveBeenCalled()
   })
 
