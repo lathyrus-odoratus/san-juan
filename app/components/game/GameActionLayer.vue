@@ -169,6 +169,12 @@ function confirmCouncil(keptSelectorId: string): void {
   background: rgb(23 32 27 / 52%);
 }
 
+@media (max-width: 720px) {
+  .action-layer {
+    padding: 12px;
+  }
+}
+
 .action-layer__resume {
   position: fixed;
   bottom: 18px;

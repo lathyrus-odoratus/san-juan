@@ -142,7 +142,7 @@ function confirmSelection(): void {
         ‹
       </button>
 
-      <div class="card-selector__cards">
+      <div class="card-selector__cards" :class="{ 'card-selector__cards--paged': pageCount > 1 }">
         <button
           v-for="card in visibleCards"
           :key="card.id"
@@ -208,6 +208,10 @@ function confirmSelection(): void {
   gap: 16px;
 }
 
+.card-selector__header > span {
+  flex: none;
+}
+
 .card-selector__header h2,
 .card-selector__header p {
   margin: 0;
@@ -241,6 +245,7 @@ function confirmSelection(): void {
   padding: 12px;
   background: #eef3e8;
   color: #17201b;
+  overflow-wrap: anywhere;
   text-align: left;
   cursor: pointer;
 }
@@ -289,12 +294,37 @@ function confirmSelection(): void {
 }
 
 @media (max-width: 720px) {
+  .card-selector {
+    padding: 16px;
+  }
+
+  /* Paging sits below the cards, which need the full width for their text. */
   .card-selector__body {
-    grid-template-columns: 32px 1fr 32px;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 16px;
   }
 
   .card-selector__cards {
+    grid-row: 1;
+    grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Keeps the height of two rows on a shorter last page, so the paging buttons stay put. */
+  .card-selector__cards--paged {
+    grid-template-rows: repeat(2, minmax(132px, auto));
+  }
+
+  .selector-card {
+    min-height: 132px;
+  }
+
+  .card-selector__page-button {
+    min-height: 40px;
+  }
+
+  .card-selector__actions {
+    margin-top: 16px;
   }
 }
 </style>

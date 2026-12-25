@@ -83,7 +83,11 @@ function confirmRole(): void {
         <span>{{ role.nameZh }}</span>
         <strong>{{ role.name }}</strong>
         <small>{{ role.privilege }}</small>
-        <span v-if="selectedRoleByName.has(role.name)" class="role-card__owner">
+        <span
+          v-if="selectedRoleByName.has(role.name)"
+          class="role-card__owner"
+          :title="playerNamesById[selectedRoleByName.get(role.name) ?? '']"
+        >
           {{ playerNamesById[selectedRoleByName.get(role.name) ?? ''] ?? '已選取' }}
         </span>
       </button>
@@ -152,11 +156,14 @@ function confirmRole(): void {
 }
 
 .role-card__owner {
+  overflow: hidden;
   border-radius: 999px;
   padding: 3px 6px;
   background: #d7a449;
   font-size: 0.72rem;
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .role-modal__status {

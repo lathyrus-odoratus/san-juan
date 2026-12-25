@@ -105,7 +105,7 @@ function getCardDetail(cardId: string): string {
       aria-label="自己的玩家區"
     >
       <div class="self-panel__identity">
-        <p class="self-panel__name">
+        <p class="self-panel__name" :title="ownPlayer.profile.username">
           {{ ownPlayer.profile.username }}
         </p>
         <p class="self-panel__status">
@@ -157,12 +157,11 @@ function getCardDetail(cardId: string): string {
     "left center right"
     "guide self self"
     "footer footer footer";
-  grid-template-columns: minmax(190px, 240px) minmax(420px, 1fr) minmax(190px, 240px);
-  grid-template-rows: minmax(112px, auto) minmax(300px, 1fr) minmax(190px, auto) 40px;
-  gap: 12px;
-  max-width: 1440px;
-  min-height: calc(100vh - 112px);
-  margin: 0 auto;
+  /* The side seats narrow with the window, and minmax(0, ...) keeps the columns within the table. */
+  grid-template-columns: clamp(190px, 25%, 240px) minmax(0, 1fr) clamp(190px, 25%, 240px);
+  grid-template-rows: auto minmax(min-content, 1fr) auto 32px;
+  flex: 1;
+  gap: 10px;
 }
 
 .game-table__seat--top {
@@ -190,10 +189,10 @@ function getCardDetail(cardId: string): string {
 .center-zone {
   grid-area: center;
   display: grid;
-  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: 1fr auto;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 10px;
   background:
     radial-gradient(circle at center, rgb(40 79 58 / 18%), transparent 58%),
     #dce8d6;
@@ -202,7 +201,7 @@ function getCardDetail(cardId: string): string {
 .center-zone__pile,
 .center-zone__phase {
   display: grid;
-  min-height: 130px;
+  min-height: 76px;
   place-items: center;
   border: 1px solid #80937d;
   border-radius: 8px;
@@ -221,7 +220,8 @@ function getCardDetail(cardId: string): string {
 
 .center-zone__pile strong {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.8rem, 4vw, 3.4rem);
+  font-size: clamp(1.8rem, 5vh, 3.4rem);
+  line-height: 1.2;
 }
 
 .center-zone__pile .center-zone__price {
@@ -232,12 +232,12 @@ function getCardDetail(cardId: string): string {
 
 .center-zone__phase {
   grid-column: 1 / -1;
-  min-height: 86px;
   align-content: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .center-zone__phase strong {
+  overflow-wrap: anywhere;
   font-size: 1.1rem;
 }
 
@@ -251,12 +251,14 @@ function getCardDetail(cardId: string): string {
   color: #405044;
   font-size: 0.85rem;
   list-style: none;
+  overflow-wrap: anywhere;
 }
 
 .guide-panel {
   grid-area: guide;
   overflow-y: auto;
-  max-height: 320px;
+  /* A long log scrolls inside instead of making the row, and so the page, taller. */
+  contain: size;
   padding: 12px;
 }
 
@@ -270,6 +272,7 @@ function getCardDetail(cardId: string): string {
   padding-left: 20px;
   color: #405044;
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .self-panel {
@@ -285,13 +288,23 @@ function getCardDetail(cardId: string): string {
   box-shadow: 0 0 0 3px rgb(201 120 63 / 18%), 0 12px 28px rgb(23 32 27 / 8%);
 }
 
+.self-panel__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
 .self-panel__name,
 .self-panel__status {
   margin: 0;
 }
 
 .self-panel__name {
+  overflow: hidden;
   font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .self-panel__status {
@@ -358,6 +371,15 @@ function getCardDetail(cardId: string): string {
   padding: 0 12px;
 }
 
+/* The top seat spans the table, so its info sits beside the hand. */
+@media (min-width: 861px) {
+  .game-table .game-table__seat--top {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+  }
+}
+
 @media (max-width: 860px) {
   .game-table {
     grid-template-areas:
@@ -368,12 +390,18 @@ function getCardDetail(cardId: string): string {
       "guide"
       "self"
       "footer";
-    grid-template-columns: 1fr;
+    /* minmax(0, ...) lets the card rows scroll inside instead of widening the page. */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
   }
 
   .center-zone {
     grid-template-columns: 1fr;
+  }
+
+  .guide-panel {
+    max-height: 320px;
+    contain: none;
   }
 
   .center-zone__phase {
