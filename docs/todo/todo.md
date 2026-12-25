@@ -20,6 +20,11 @@
 - [ ] **新增「立即結束遊戲」**。按鈕先要求確認，透過遊戲 action 和 Socket 事件按當前盤面計分，讓全房玩家看見結果。原提案先開放房內所有人，後續確認是否限房主。
 - [ ] **統一中文術語並支援中英文切換**。先確定以詞彙表或二版規則書為準，再核對職業、建築、桌面與 Modal 用語。語言偏好存 LocalStorage，評估是否需要 i18n 套件。
 - [ ] **全站框線可切換且預設關閉**。將控制項放在共用設定入口，偏好存 LocalStorage。
+- [ ] **升級 `nuxt` 4.7.1 與 `vue` 3.5.48，修補已知漏洞**。
+  - 升級前先向 Parsons 確認 `6128ef0` 將 `vue` 鎖在 3.5.39 的原因。`nuxt` 4.7.1 需要 `vue` 3.5.46 以上，`package.json` 的 `overrides` 要一起調整。
+  - `vue-router` 需升到 5.5.3 以上。`nuxt` 4.7.1 需要 Node 22.22.3 以上，`.nvmrc` 目前為 22.16.0，也要更新。
+  - 不要用 `npm audit fix --force`，它會將 `@nuxt/ui` 降版。
+- [ ] **處理開發與建置工具的 critical 漏洞**。2026-12-25 `npm audit` 列出 6 個：`vite`、`simple-git`、`@simple-git/argv-parser`、`cross-spawn`、`shell-quote`、`seroval`，都不在部署的 server 產物內。`vite` 升級前，不要用 `npm run dev -- --host` 將 dev server 開放給區網。
 - [ ] **更新 Node.js 至已選定的 Node 26**。同步調整 `.nvmrc`、Dockerfile、CI，確認 npm pin 是否仍需要。
 - [ ] **同步文件與實作**。SDD 補上 server-authoritative 與部署後的狀態行為，API 清單反映合併後的 `client:build` 和 `client:discard`，遊戲流程計畫補登 #18 完成項目及現行刷新恢復方式。
 - [ ] **限制房間 Socket 訂閱及廣播內容**。加入訂閱時驗證房間成員資格，依收件人裁切手牌、牌堆等私人資訊，讓合法操作只看到所需的牌。
@@ -55,6 +60,7 @@
 
 | 日期 | 已完成事項 | 依據 |
 | --- | --- | --- |
+| 2026-12-25 | 修補 Socket 連線的 DoS 漏洞：`engine.io` 升級到 6.6.13，並一起升級 `ws`（8.23.4）、`engine.io-client`（6.6.9）、`socket.io-adapter`（2.5.9）。 | `40ca656`、[CI run 51799391643](https://github.com/lathyrus-odoratus/san-juan/actions/runs/51799391643) |
 | 2026-12-25 | 清掉 CI 的 7 個 annotation 警告：`checkout`、`setup-node`、`upload-artifact` 升級到 v7（Node 24 runtime），修正遊戲頁 4 個 ESLint 換行警告。 | `72a879b`、[CI run 51794284486](https://github.com/lathyrus-odoratus/san-juan/actions/runs/51794284486) |
 | 2026-12-18 | 既有玩家可從大廳回到房間或對局：公開列表對自己的對局顯示「返回遊戲」，未加入者不顯示加入入口；大廳「我的房間」列出自己所在的房間，含私人房間。重新部署後房間不保留，見待釐清。 | `b4d89c3`、`1945bbc`（#25） |
 | 2026-12-18 | 登出後回到首頁。「未登入時導向登入頁」以此結案，直接開啟 `/lobby`、`/room/:id`、`/game/:id` 不另做導向。 | `5dd95b0` |
