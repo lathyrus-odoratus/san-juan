@@ -124,14 +124,17 @@ onMounted(() => {
     </section>
 
     <template v-else-if="snapshot">
-      <GameTable :snapshot="snapshot" :viewer-id="viewerId" :guide-entries="guideEntries"
+      <GameTable
+        :snapshot="snapshot" :viewer-id="viewerId" :guide-entries="guideEntries"
         :player-info-mode="playerInfoMode" :building-text-mode="buildingTextMode" />
 
-      <GameActionLayer :snapshot="snapshot" :viewer-id="viewerId" @select-role="game.selectRole" @skip="game.skipAction"
+      <GameActionLayer
+        :snapshot="snapshot" :viewer-id="viewerId" @select-role="game.selectRole" @skip="game.skipAction"
         @build="game.build" @produce="game.produce" @trade="game.trade" @council="game.council"
         @discard="game.discard" />
 
-      <GameResultDialog v-if="result && result.isGameOver && isResultOpen" :result="result"
+      <GameResultDialog
+        v-if="result && result.isGameOver && isResultOpen" :result="result"
         @close="isResultOpen = false" @leave="router.push('/lobby')" />
     </template>
 
@@ -169,7 +172,8 @@ onMounted(() => {
           <button type="button" :aria-pressed="buildingTextMode === 'compact'" @click="setBuildingTextMode('compact')">
             compact
           </button>
-          <button type="button" :aria-pressed="buildingTextMode === 'detailed'"
+          <button
+            type="button" :aria-pressed="buildingTextMode === 'detailed'"
             @click="setBuildingTextMode('detailed')">
             detailed
           </button>
