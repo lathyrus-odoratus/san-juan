@@ -9,7 +9,8 @@ import { describeTurn } from '~~/app/utils/gameView'
 
 // Game table page: loads the server-authoritative game and routes player choices back to it.
 // The table components use a fixed light palette, so this page stays light even in dark mode.
-definePageMeta({ colorMode: 'light' })
+// No layout: the shared header's brand link would let a mis-click leave the table (#29).
+definePageMeta({ colorMode: 'light', layout: false })
 
 const route = useRoute()
 const router = useRouter()
@@ -205,9 +206,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* Fills the window; content that needs more room (e.g. always-on player info) scrolls the page. */
 .game-table-page {
-  min-height: 100vh;
-  padding: 20px;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  padding: 12px 20px;
   background:
     linear-gradient(90deg, rgb(245 247 250 / 82%) 1px, transparent 1px),
     linear-gradient(rgb(245 247 250 / 82%) 1px, transparent 1px),
@@ -222,12 +226,11 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  max-width: 1440px;
-  margin: 0 auto 14px;
+  margin-bottom: 10px;
 }
 
 .game-table-page__eyebrow {
-  margin: 0 0 4px;
+  margin: 0;
   color: #6e5f48;
   font-size: 0.8rem;
   font-weight: 700;
@@ -237,8 +240,9 @@ onMounted(() => {
 .game-table-page__header h1 {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.5rem, 2vw, 2.1rem);
+  font-size: 1.5rem;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .game-table-page__leave-button,
@@ -260,7 +264,7 @@ onMounted(() => {
 }
 
 .game-table-page__notice {
-  max-width: 640px;
+  width: min(100%, 640px);
   margin: 48px auto;
   border: 1px solid #aeb8aa;
   border-radius: 8px;
@@ -323,7 +327,7 @@ onMounted(() => {
   z-index: 25;
   display: grid;
   width: min(100%, 340px);
-  height: 100vh;
+  height: 100dvh;
   align-content: start;
   gap: 22px;
   border-left: 1px solid #aeb8aa;

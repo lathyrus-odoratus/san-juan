@@ -32,6 +32,10 @@
 ## 待釐清（需討論後才能動）
 
 - [ ] 確認 issue 地圖的優先順序，並分配負責人
+- [ ] [#72](https://github.com/lathyrus-odoratus/san-juan/issues/72) 視窗寬 860px 以下，對手的建築與貨物資訊要不要一直顯示
+  - 現況：預設 `hover`，滑過才顯示；為了不讓版面晃動，隱藏時仍保留空間。遊戲後期建築變多，手機上會留下大塊空白（模擬 390px 寬、12 棟建築，每張玩家卡片約 235px 高，沒滑過時右側全空）
+  - 建議：860px 以下一直顯示。空間已經占用，手機也沒有滑鼠可以停留
+  - 代價：`hover`／`always` 設定在窄螢幕失去作用，也與[線稿](../wireframe/layout-draft.md)「預設 `hover`」不同，決定後要同步更新線稿
 - [ ] [#65](https://github.com/lathyrus-odoratus/san-juan/issues/65) 洗牌順序不能被玩家推算：確認規格後改標 `ready-for-agent`
 - [ ] [#26](https://github.com/lathyrus-odoratus/san-juan/issues/26) commit message 用中文或英文
 - [ ] [#28](https://github.com/lathyrus-odoratus/san-juan/issues/28) 版本號什麼時候升

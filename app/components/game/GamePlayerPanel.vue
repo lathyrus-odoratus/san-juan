@@ -16,6 +16,7 @@ const props = defineProps<{
 const slots = computed(() => getBuildingSlots(props.player))
 const goodsCount = computed(() => slots.value.filter(slot => slot.hasGood).length)
 const productionCount = computed(() => slots.value.filter(slot => slot.isProduction).length)
+const hasStatus = computed(() => props.isGovernor || props.isActive || props.selectedRole !== null)
 const initials = computed(() => props.player.profile.username.slice(0, 2).toUpperCase())
 </script>
 
@@ -25,11 +26,11 @@ const initials = computed(() => props.player.profile.username.slice(0, 2).toUppe
       <div class="player-panel__avatar">
         {{ initials }}
       </div>
-      <div>
-        <p class="player-panel__name">
+      <div class="player-panel__info">
+        <p class="player-panel__name" :title="player.profile.username">
           {{ player.profile.username }}
         </p>
-        <p class="player-panel__status">
+        <p v-if="hasStatus" class="player-panel__status">
           <span v-if="isGovernor">Governor</span>
           <span v-if="isActive">Active</span>
           <span v-if="selectedRole">{{ ROLE_NAMES_ZH[selectedRole] }}</span>
@@ -75,14 +76,21 @@ const initials = computed(() => props.player.profile.username.slice(0, 2).toUppe
   box-shadow: 0 0 0 3px rgb(201 120 63 / 18%), 0 12px 28px rgb(23 32 27 / 8%);
 }
 
+/* As tall as a name with a status line, so gaining a status does not resize the seat. */
 .player-panel__identity {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
 }
 
+.player-panel__info {
+  min-width: 0;
+}
+
 .player-panel__avatar {
   display: grid;
+  flex: none;
   width: 42px;
   height: 42px;
   place-items: center;
@@ -99,7 +107,10 @@ const initials = computed(() => props.player.profile.username.slice(0, 2).toUppe
 }
 
 .player-panel__name {
+  overflow: hidden;
   font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .player-panel__status {
@@ -142,8 +153,11 @@ const initials = computed(() => props.player.profile.username.slice(0, 2).toUppe
   transform: rotate(7deg) translateX(5px);
 }
 
+/* Hidden info keeps its space, so showing it on hover does not move the layout. */
 .player-panel__details {
-  display: none;
+  display: flex;
+  visibility: hidden;
+  align-content: flex-start;
   gap: 8px;
   flex-wrap: wrap;
   color: #4f5f52;
@@ -152,7 +166,7 @@ const initials = computed(() => props.player.profile.username.slice(0, 2).toUppe
 
 .player-panel:hover .player-panel__details,
 .player-panel__details--always {
-  display: flex;
+  visibility: visible;
 }
 
 .player-panel__buildings {
@@ -175,5 +189,24 @@ const initials = computed(() => props.player.profile.username.slice(0, 2).toUppe
 
 .player-panel__building--goods {
   border-color: #8b4d2c;
+}
+
+/* Single-column table: the info sits to the right of the identity and hand. */
+@media (max-width: 860px) {
+  .player-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    gap: 10px 12px;
+  }
+
+  .player-panel__cards {
+    align-self: start;
+  }
+
+  .player-panel__details {
+    grid-row: 1 / -1;
+    grid-column: 2;
+  }
 }
 </style>

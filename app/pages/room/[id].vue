@@ -140,7 +140,9 @@ function handleSendMessage(): void {
             :key="roomPlayer.playerId"
             class="list-none p-3 border"
           >
-            <p>{{ roomPlayer.username }}</p>
+            <p class="truncate" :title="roomPlayer.username">
+              {{ roomPlayer.username }}
+            </p>
             <p>{{ roomPlayer.isHost ? '房主' : '玩家' }}</p>
             <p>{{ roomPlayer.isReady ? '✓ 已準備' : '未準備' }}</p>
             <button

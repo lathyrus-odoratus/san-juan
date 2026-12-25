@@ -24,8 +24,10 @@ const winnerName = computed(() => props.result.players.find(player => player.isW
       <p>勝者：<strong>{{ winnerName }}</strong></p>
       <ol class="result-card__ranking">
         <li v-for="player in ranking" :key="player.playerId" :class="{ 'result-card__winner': player.isWinner }">
-          <span>{{ player.username }}</span>
-          <strong>{{ player.score }} VP</strong>
+          <div class="result-card__score">
+            <span :title="player.username">{{ player.username }}</span>
+            <strong>{{ player.score }} VP</strong>
+          </div>
         </li>
       </ol>
       <p class="result-card__note">
@@ -56,6 +58,7 @@ const winnerName = computed(() => props.result.players.find(player => player.isW
 
 .result-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 420px);
   gap: 12px;
   border-radius: 8px;
@@ -67,18 +70,31 @@ const winnerName = computed(() => props.result.players.find(player => player.isW
 .result-card h2,
 .result-card p {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .result-card__ranking {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin: 0;
   padding-left: 22px;
 }
 
-.result-card__ranking li span {
-  display: inline-block;
-  min-width: 10em;
+.result-card__score {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.result-card__score span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-card__score strong {
+  flex: none;
 }
 
 .result-card__winner {

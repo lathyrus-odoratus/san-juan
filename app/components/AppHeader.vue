@@ -1,8 +1,5 @@
 <script setup lang="ts">
 const { isLoggedIn, player, logout } = useAuth();
-const route = useRoute();
-// Pages that force a color mode (the game table) hide the switch, since it would do nothing there.
-const canSwitchColorMode = computed(() => !route.meta.colorMode);
 </script>
 
 <template>
@@ -15,7 +12,7 @@ const canSwitchColorMode = computed(() => !route.meta.colorMode);
         <p v-if="isLoggedIn" class="text-toned">歡迎 {{ player?.username }}</p>
         <button v-if="isLoggedIn" class="btn" @click="logout()">登出</button>
         <NuxtLink v-if="!isLoggedIn" to="/login" class="btn">登入</NuxtLink>
-        <UColorModeButton v-if="canSwitchColorMode" />
+        <UColorModeButton />
       </nav>
     </div>
   </header>
