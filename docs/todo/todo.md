@@ -1,11 +1,14 @@
 # San Juan Online 待辦
 
-更新日期：2026-12-25。可動工的待辦都在 [GitHub Issues](https://github.com/lathyrus-odoratus/san-juan/issues)，本頁只保留待釐清事項與完成紀錄。歷史紀錄與完成日期的依據見下方來源。
+更新日期：2026-12-26。可動工的待辦都在 [GitHub Issues](https://github.com/lathyrus-odoratus/san-juan/issues)，本頁只保留待釐清事項與完成紀錄。歷史紀錄與完成日期的依據見下方來源。
 
 - [`ready-for-agent`](https://github.com/lathyrus-odoratus/san-juan/issues?q=is%3Aopen+label%3Aready-for-agent)：可以開始實作的票，先看 blocked by 是否都已完成。
 - [`ready-for-human`](https://github.com/lathyrus-odoratus/san-juan/issues?q=is%3Aopen+label%3Aready-for-human)：需要人工驗收或確認的票。
 
-建議順序：對局基礎（[#31](https://github.com/lathyrus-odoratus/san-juan/issues/31)–[#36](https://github.com/lathyrus-odoratus/san-juan/issues/36)）→ 四帳號驗收（[#37](https://github.com/lathyrus-odoratus/san-juan/issues/37)）→ 建築效果（[#38](https://github.com/lathyrus-odoratus/san-juan/issues/38)–[#45](https://github.com/lathyrus-odoratus/san-juan/issues/45)）→ 其餘（[#46](https://github.com/lathyrus-odoratus/san-juan/issues/46)–[#62](https://github.com/lathyrus-odoratus/san-juan/issues/62)）。
+- [issue 地圖](issue-map.html)：依賴關係圖、優先順序，以及哪些可以平行開發。GitHub 不會直接顯示 HTML，請 clone 後用瀏覽器開啟；頁面會自動向 GitHub 更新完成狀態。
+- [下次 todo（2027-01-01）](1-01-todo.md)
+
+建議順序：四人驗收前的收尾（[#67](https://github.com/lathyrus-odoratus/san-juan/issues/67)、[#34](https://github.com/lathyrus-odoratus/san-juan/issues/34)、[#36](https://github.com/lathyrus-odoratus/san-juan/issues/36)）→ 四帳號驗收（[#37](https://github.com/lathyrus-odoratus/san-juan/issues/37)）→ 離線與收場（[#69](https://github.com/lathyrus-odoratus/san-juan/issues/69) → [#49](https://github.com/lathyrus-odoratus/san-juan/issues/49)、[#71](https://github.com/lathyrus-odoratus/san-juan/issues/71) → [#70](https://github.com/lathyrus-odoratus/san-juan/issues/70)），同時進行建築效果（[#38](https://github.com/lathyrus-odoratus/san-juan/issues/38)–[#45](https://github.com/lathyrus-odoratus/san-juan/issues/45)，先完成 [#51](https://github.com/lathyrus-odoratus/san-juan/issues/51)）→ 其餘。完整排法見 issue 地圖。
 
 ## 待釐清
 
@@ -25,6 +28,11 @@
 
 | 日期 | 已完成事項 | 依據 |
 | --- | --- | --- |
+| 2026-12-26 | 訂閱房間時驗證成員資格：只有房間成員收得到更新、聊天與對局廣播，被踢出或離開後所有連線立即停止接收。 | `70ac76e`（PR #68、[#33](https://github.com/lathyrus-odoratus/san-juan/issues/33)） |
+| 2026-12-26 | 對局狀態只送玩家看得到的資訊：對手手牌與牌堆只有張數，議員的選牌只有本人看得到。洗牌順序仍可能被推算，由 [#65](https://github.com/lathyrus-odoratus/san-juan/issues/65) 追蹤。 | `faf4992`（PR #66、[#32](https://github.com/lathyrus-odoratus/san-juan/issues/32)） |
+| 2026-12-26 | 決定有人離開對局時的處理：離開牌桌需本人確認，座位保留，對局中不能踢人；可提前結束並選擇計分或作廢；全員離線 30 分鐘自動作廢；等待室離線 2 分鐘讓出座位，房主離線則關閉房間。 | [#67](https://github.com/lathyrus-odoratus/san-juan/issues/67)、[#49](https://github.com/lathyrus-odoratus/san-juan/issues/49)、[#69](https://github.com/lathyrus-odoratus/san-juan/issues/69)–[#71](https://github.com/lathyrus-odoratus/san-juan/issues/71) |
+| 2026-12-25 | 升級 `nuxt`、`vue` 等有漏洞的依賴，清掉所有 critical 與 high。剩 13 個 moderate 在建置與測試工具，等上游更新。本機 Node 需 22.23.4（`.nvmrc`）。 | `35c8717`（[#63](https://github.com/lathyrus-odoratus/san-juan/issues/63)） |
+| 2026-12-25 | 牌堆改回基本版 110 張。 | `d214064`（PR #64、[#31](https://github.com/lathyrus-odoratus/san-juan/issues/31)） |
 | 2026-12-25 | 待辦整理成 32 張票。同時結案三項：「同輪重複選職業」因引擎已阻擋同一回合重複選擇，有重現步驟再另開；「回顧早期靜態版面草稿」已被後來的頁面取代；「補登等待室交付紀錄」的驗收併入 [#37](https://github.com/lathyrus-odoratus/san-juan/issues/37)。另決定一個人可以主持多個房間，不加伺服器端限制。 | [#31](https://github.com/lathyrus-odoratus/san-juan/issues/31)–[#62](https://github.com/lathyrus-odoratus/san-juan/issues/62) |
 | 2026-12-25 | 確認終局時機：有人達到 12 棟後，該次建造階段結束就計分。修正詞彙表、遊戲流程與卡牌文件。 | `a79f935` |
 | 2026-12-25 | 修補 Socket 連線的 DoS 漏洞：`engine.io` 升級到 6.6.13，並一起升級 `ws`（8.23.4）、`engine.io-client`（6.6.9）、`socket.io-adapter`（2.5.9）。 | `40ca656`、[CI run 51799391643](https://github.com/lathyrus-odoratus/san-juan/actions/runs/51799391643) |

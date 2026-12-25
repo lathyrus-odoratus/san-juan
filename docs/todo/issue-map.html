@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聖胡安 issue 地圖</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f1c);--ink:light-dark(#10211e,#e9f2ee);--soft:light-dark(#50625e,#a5bab4);--line:light-dark(#d3ddd9,#2b4540);--field:#00463c;--ready:#e6f5c8;--readyInk:#12340a;--human:#ffd9d2;--humanInk:#5a1a10;--coral:light-dark(#b93a28,#ff9a8c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+.top{background:var(--field);color:#fff}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.15;margin:0 0 12px}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.25;margin:0 0 8px}
+p{max-width:68ch;margin:0 0 16px}
+.top p{color:#cfe3dd}
+.soft{color:var(--soft)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 24px;margin:24px 0;padding:0;list-style:none}
+.nums li{border-top:1px solid #ffffff55;padding:10px 0}
+.nums b{display:block;font-size:34px;line-height:1.1}
+.scroll{overflow-x:auto}
+figure{margin:0}
+svg{display:block;width:100%;min-width:760px;height:auto}
+svg text{font-family:inherit}
+svg a:hover rect{stroke:#ff6f59;stroke-width:3}
+figcaption{color:#cfe3dd;font-size:14px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft);font-weight:600}
+#waves{min-width:980px;table-layout:fixed}
+#waves th:first-child{width:160px}
+#waves tbody th{color:var(--ink);font-size:15px}
+#waves tbody th small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.chip{display:block;margin:0 0 8px;padding:10px 12px;border-radius:6px;border:1px solid var(--line);text-decoration:none;font-size:14px;line-height:1.4}
+.chip:hover{border-color:#ff6f59}
+.chip small{display:block;font-size:13px;opacity:.8}
+.ready{background:var(--ready);color:var(--readyInk);border-color:transparent}
+.human{background:var(--human);color:var(--humanInk);border-color:transparent}
+.done{opacity:.55;text-decoration:line-through}
+.tag{display:inline-block;padding:4px 12px;border-radius:4px;font-size:14px;border:1px solid var(--line);white-space:nowrap}
+.p0{color:var(--coral);font-weight:700}
+label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input{width:18px;height:18px;accent-color:#00463c}
+#notice:empty{display:none}
+section+section .in{border-top:1px solid var(--line);padding-top:40px}
+section.band{padding-top:0}
+section.band:first-of-type{padding-top:clamp(28px,4vw,56px)}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0 2px 6em;position:relative}.stack td::before{content:attr(data-l);position:absolute;left:0;color:var(--soft);font-size:14px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+  <h1 id="headline">聖胡安 issue 地圖</h1>
+  <p>依賴關係來自 GitHub 的 blocked by。優先順序與批次是 2026-12-26 的建議排法，開會時可以調整。</p>
+  <ul class="nums" id="nums"></ul>
+  <figure>
+    <div class="scroll" tabindex="0" role="region" aria-label="依賴關係圖，可左右捲動"><svg id="graph" role="img" aria-label="有依賴關係的 issue，箭頭由前置指向後續"></svg></div>
+    <figcaption>箭頭指向「要等它完成才能開始」的 issue。點方塊可開啟 GitHub。沒有依賴的 issue 不在圖上，列在下方的批次表與清單。</figcaption>
+  </figure>
+  <p id="sync" role="status" style="margin:16px 0 0;font-size:14px"></p>
+  <p id="notice" style="margin:8px 0 0"></p>
+</div></header>
+
+<main>
+<section class="band"><div class="in">
+  <h2>同一批可以平行開發，不同欄由不同人做</h2>
+  <p class="soft">每一欄大多動到同一批檔案，所以同欄的 issue 盡量由同一個人依序做。跨欄可以同時進行，例外列在下一節。</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="批次與平行開發表，可左右捲動"><table id="waves"></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>沒有 blocked by，但不適合同時做</h2>
+  <p class="soft">GitHub 上看不出這些限制。影響檔案是依目前程式碼的預估。</p>
+  <table class="stack" id="clash"></table>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>全部工作，依優先順序</h2>
+  <p class="soft"><b>P0</b> 四人驗收前要完成。<b>P1</b> 對局不卡住、規則正確。<b>P2</b> 完整玩法與加入流程。<b>P3</b> 體驗與維護。</p>
+  <label for="only"><input type="checkbox" id="only">只看現在可以開始的</label>
+  <table class="stack" id="list"></table>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>不需要寫程式，等一個決定</h2>
+  <table class="stack" id="talk"></table>
+</div></section>
+</main>
+
+<script>
+{
+const REPO = 'lathyrus-odoratus/san-juan', SNAPSHOT = '2026-12-26'
+const LANES = { room: '房間與連線', table: '牌桌畫面', rule: '規則與建築', lobby: '大廳與加入', text: '紀錄、語言與設定', ops: '測試、文件與維運' }
+// [number, short title, lane, priority, wave, blocked by, kind]; kind: agent (default) | human | triage
+const ISSUES = [
+  [67, '離開牌桌保留座位、不能踢人', 'room', 0, 1, []],
+  [34, '對局頁填滿視窗、移除 header', 'table', 0, 1, []],
+  [36, '補上終局時機測試', 'rule', 0, 1, []],
+  [37, '四個 Discord 帳號驗收一局', 'ops', 0, 2, [34], 'human'],
+  [51, '遊戲紀錄改為結構化事件', 'text', 1, 1, []],
+  [35, '開發用四座位切換', 'ops', 1, 1, []],
+  [62, '核對價格牌與 NAS 連線', 'ops', 1, 1, [], 'human'],
+  [69, '對局中顯示玩家離線', 'room', 1, 2, []],
+  [38, '鐵匠廠、石礦廠、木匠廠、救濟院', 'rule', 1, 2, []],
+  [39, '輸水道、水井、交易所、市場', 'rule', 1, 2, []],
+  [55, '同步 SDD、API 與規則文件', 'ops', 1, 2, []],
+  [49, '房主立即結束遊戲', 'room', 1, 3, [69]],
+  [71, '等待室處理離線玩家', 'room', 1, 3, [69]],
+  [40, '省政廳、資料庫', 'rule', 1, 3, []],
+  [41, '金礦坑', 'rule', 1, 3, []],
+  [42, '小教堂與壓牌計分', 'rule', 1, 3, []],
+  [46, '輸入房間碼加入房間', 'lobby', 2, 1, []],
+  [47, '大廳列表自動更新', 'lobby', 2, 2, []],
+  [48, '用邀請連結加入房間', 'lobby', 2, 3, [46]],
+  [57, 'Socket 掛載與登入測試', 'ops', 2, 3, []],
+  [60, '斷線遮罩與手動重連', 'table', 2, 4, []],
+  [70, '全員離線自動作廢並清除', 'room', 2, 4, [69]],
+  [43, '圖書館', 'rule', 2, 4, [38, 39, 40]],
+  [44, '黑市', 'rule', 2, 4, [38]],
+  [65, '洗牌順序不能被推算', 'rule', 2, 4, [], 'triage'],
+  [56, 'E2E：建房到完整一輪', 'lobby', 2, 4, [46]],
+  [45, '起重機', 'rule', 2, 5, [44]],
+  [50, '統一中文術語', 'text', 3, 4, []],
+  [52, '中英文介面切換', 'text', 3, 5, [50, 51]],
+  [53, '全站框線可切換', 'text', 3, 5, []],
+  [54, '升級至 Node 26', 'ops', 3, 5, []],
+  [58, '遊戲中聊天', 'table', 3, 5, []],
+  [59, '首次進入牌桌的導覽', 'table', 3, 5, [34]],
+  [61, '手牌扇形與互動動畫', 'table', 3, 5, [34]]
+].map(([n, title, lane, p, wave, by, kind = 'agent']) => ({ n, title, lane, p, wave, by, kind, open: true }))
+const WAVES = {
+  1: ['第 1 批', '現在開始'],
+  2: ['第 2 批', '#37 驗收期間不要推送 dev，其他工作先留在分支'],
+  3: ['第 3 批', '#69 完成後'],
+  4: ['第 4 批', '#38–#40 完成後'],
+  5: ['第 5 批', '主要玩法完成後']
+}
+const CLASH = [
+  [[51, 38, 39, 40, 41, 42], '先完成 #51', '建築效果都要新增遊戲紀錄。先改成結構化事件，就不用寫完中文句子再改一次。', 'gameStore.ts'],
+  [[38, 39, 40, 41, 42, 65], '同時最多兩張', '效果各自獨立，但都改同一個引擎檔案。', 'useGameEngine.ts、GameActionLayer.vue'],
+  [[43, 44, 45], '依 #44 → #45 排，#43 錯開', '都會改建造費用與付款彈窗。', 'useGameEngine.ts、BuilderBuildModal.vue'],
+  [[42, 45], '後做的那張負責驗證', '起重機蓋掉小教堂後，壓牌仍要計分。', '計分規則'],
+  [[34, 49, 58, 60, 69], '先完成 #34，其餘錯開', '都會改牌桌頁的版面。', 'pages/game/[id].vue'],
+  [[46, 47], '同一人依序做', '都會改大廳頁。', 'pages/lobby.vue'],
+  [[48, 71], '錯開合併', '都會改等待室頁。', 'pages/room/[id].vue'],
+  [[50], '單獨做，接著做 #52', '會改到幾乎所有畫面文字，與其他畫面工作容易衝突。', '全站文字、卡牌資料'],
+  [[37], '驗收期間暫停推送 dev', '重新部署會清除進行中的牌局。只改文件不會觸發部署。', '測試站']
+]
+const TALK = [
+  [65, '洗牌順序不能被推算', '確認規格，改標 ready-for-agent 後才能開工'],
+  [26, 'commit message 的語言', '標題與內文各用中文或英文'],
+  [28, '版本號什麼時候升', '每次 commit、合併到 dev，或發布到 main 時'],
+  [27, '跨週事項要不要放 backlog', '待辦已改放 GitHub Issues，可考慮關閉'],
+  [29, '對局中點品牌會離開牌桌', '已由 #34 採用「牌桌頁不顯示 header」，可考慮關閉'],
+  [5, 'Discord OAuth', '登入功能已完成，可在 #37 驗收後關閉'],
+  [1, '06/19 Todo', '內容已封存，可考慮關閉']
+].map(([n, title, ask]) => ({ n, title, ask, open: true }))
+
+const get = Object.fromEntries(ISSUES.map(i => [i.n, i]))
+const $ = id => document.getElementById(id)
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
+const url = n => `https://github.com/${REPO}/issues/${n}`
+const link = n => `<a href="${url(n)}">#${n}</a>`
+const waits = i => i.by.filter(n => get[n].open)
+function status(i) {
+  if (!i.open) return ['done', '完成']
+  if (i.kind === 'triage') return ['triage', '待確認規格']
+  if (waits(i).length) return ['blocked', `等 ${waits(i).map(n => '#' + n).join('、')}`]
+  return i.kind === 'human' ? ['human', '可開始（人工）'] : ['ready', '可開始']
+}
+
+function drawGraph() {
+  // Each chain lists [issue, column, row]; rows are relative to the chain.
+  const chains = [
+    ['玩家離線與收場', 3, [[69, 0, 1], [49, 1, 0], [71, 1, 1], [70, 1, 2]]],
+    ['牌桌畫面與驗收', 3, [[34, 0, 1], [37, 1, 0], [59, 1, 1], [61, 1, 2]]],
+    ['建築效果', 3, [[38, 0, 0], [39, 0, 1], [40, 0, 2], [44, 1, 0], [43, 1, 1.5], [45, 2, 0]]],
+    ['加入房間', 2, [[46, 0, .5], [48, 1, 0], [56, 1, 1]]],
+    ['語言', 2, [[50, 0, 0], [51, 0, 1], [52, 1, .5]]]
+  ]
+  const W = 300, H = 46, COL = 410, ROW = 58, at = {}
+  let y = 8, out = ''
+  for (const [name, rows, nodes] of chains) {
+    out += `<text x="0" y="${y + 16}" font-size="16" font-weight="700" fill="#fff">${name}</text>`
+    for (const [n, c, r] of nodes) at[n] = [c * COL, y + 28 + r * ROW]
+    y += 28 + rows * ROW + 16
+  }
+  for (const n of Object.keys(at)) for (const b of get[n].by) {
+    const [x1, y1] = at[b], [x2, y2] = at[n], sx = x1 + W, mid = (sx + x2) / 2
+    out += `<path d="M${sx} ${y1 + H / 2}C${mid} ${y1 + H / 2} ${mid} ${y2 + H / 2} ${x2 - 9} ${y2 + H / 2}" fill="none" stroke="#fff" stroke-width="2" opacity="${get[b].open ? .9 : .35}" marker-end="url(#tip)"/>`
+  }
+  for (const n of Object.keys(at)) {
+    const i = get[n], [x, top] = at[n], [kind, text] = status(i)
+    const [fill, ink, edge] = { ready: ['#e6f5c8', '#12340a', '#e6f5c8'], human: ['#ffd9d2', '#5a1a10', '#ffd9d2'], done: ['none', '#a9c7bf', '#4c8076'] }[kind] ?? ['#0a5a4e', '#fff', '#8fbdb2']
+    out += `<a href="${url(n)}" aria-label="#${n} ${i.title}，${text}"><rect x="${x + 1}" y="${top}" width="${W - 2}" height="${H}" rx="6" fill="${fill}" stroke="${edge}" stroke-width="1.5"/>
+      <text x="${x + 12}" y="${top + 20}" font-size="15" font-weight="700" fill="${ink}">#${n} <tspan font-weight="400">${i.title}</tspan></text>
+      <text x="${x + 12}" y="${top + 37}" font-size="13" fill="${ink}">P${i.p}　${kind === 'done' ? '✓ ' : ''}${text}</text></a>`
+  }
+  $('graph').setAttribute('viewBox', `0 0 ${COL * 2 + W} ${y}`)
+  $('graph').innerHTML = `<defs><marker id="tip" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#fff"/></marker></defs>${out}`
+}
+
+function table(id, heads, rows) {
+  $(id).innerHTML = `<thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, k) => `<td data-l="${heads[k]}">${c}</td>`).join('')}</tr>`).join('')}</tbody>`
+}
+
+function drawList() {
+  const rows = ISSUES.filter(i => !$('only').checked || ['ready', 'human'].includes(status(i)[0]))
+    .sort((a, b) => (b.open - a.open) || a.p - b.p || a.wave - b.wave || a.n - b.n)
+  table('list', ['優先', 'issue', '狀態', '分類', '前置', '完成後解鎖', '批次'], rows.map(i => {
+    const [kind, text] = status(i), next = ISSUES.filter(x => x.by.includes(i.n))
+    return [`<span class="p${i.p}">P${i.p}</span>`, `${link(i.n)} ${i.title}`, `<span class="tag ${kind}">${text}</span>`, LANES[i.lane], i.by.map(link).join('、') || '無', next.map(x => link(x.n)).join('、') || '無', i.wave]
+  }))
+}
+
+function draw() {
+  const open = ISSUES.filter(i => i.open), count = k => open.filter(i => status(i)[0] === k).length
+  $('headline').textContent = open.length ? `${open.length} 項工作，${count('ready')} 項現在就能交給 agent 做` : '所有工作都完成了'
+  $('nums').innerHTML = [[count('ready'), '可以開始'], [count('human'), '可以開始，需要人工'], [count('blocked'), '等待前置完成'], [count('triage'), '等待確認規格'], [ISSUES.length - open.length, '已完成']].map(([n, t]) => `<li><b>${n}</b>${t}</li>`).join('')
+  drawGraph()
+  $('waves').innerHTML = `<thead><tr><th scope="col">批次</th>${Object.values(LANES).map(l => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${Object.entries(WAVES).map(([w, [name, note]]) => `<tr><th scope="row">${name}<small>${note}</small></th>${Object.keys(LANES).map(l => `<td>${ISSUES.filter(i => i.wave == w && i.lane === l).map(i => { const [k, t] = status(i); return `<a class="chip ${k}" href="${url(i.n)}"><b>#${i.n}</b> ${i.title}<small>P${i.p}　${t}</small></a>` }).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`
+  table('clash', ['issue', '怎麼排', '原因', '影響範圍'], CLASH.map(([ns, how, why, where]) => [ns.map(link).join('、'), `<b>${how}</b>`, why, where]))
+  table('talk', ['issue', '要決定的事', '狀態'], TALK.map(t => [`${link(t.n)} ${t.title}`, t.ask, t.open ? '未關閉' : '已關閉']))
+  drawList()
+}
+
+async function sync() {
+  $('sync').textContent = `顯示 ${SNAPSHOT} 的狀態，正在向 GitHub 更新…`
+  try {
+    const all = []
+    for (let page = 1; ; page += 1) {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=100&page=${page}`)
+      if (!res.ok) throw new Error(res.status)
+      const batch = await res.json()
+      all.push(...batch)
+      if (batch.length < 100) break
+    }
+    const known = [...ISSUES, ...TALK]
+    for (const i of known) {
+      const live = all.find(x => x.number === i.n)
+      if (!live) continue
+      i.open = live.state === 'open'
+      if (i.kind === 'triage' && live.labels.some(l => l.name === 'ready-for-agent')) i.kind = 'agent'
+    }
+    const extra = all.filter(x => !x.pull_request && x.state === 'open' && !known.some(i => i.n === x.number))
+    draw()
+    $('sync').textContent = `狀態已從 GitHub 更新（${new Date().toLocaleString('zh-TW')}）。依賴、優先順序與批次為 ${SNAPSHOT} 的版本。`
+    $('notice').innerHTML = extra.length ? `尚未排入這份地圖：${extra.map(x => `${link(Number(x.number))} ${esc(x.title)}`).join('、')}` : ''
+  }
+  catch {
+    $('sync').textContent = `無法連到 GitHub，目前顯示 ${SNAPSHOT} 的狀態。`
+  }
+}
+
+$('only').addEventListener('change', drawList)
+draw()
+sync()
+}
+</script>
+</body>
+</html>
