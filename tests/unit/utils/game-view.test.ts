@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeTurn, getGamePrompt, getHandLimit, getSeatOrder } from '~~/app/utils/gameView'
+import { describeTurn, getActingPlayerId, getGamePrompt, getHandLimit, getSeatOrder } from '~~/app/utils/gameView'
 import { createTableView, VIEWER_ID } from '../fixtures/gameSnapshot'
 
 describe('gameView', () => {
@@ -14,6 +14,15 @@ describe('gameView', () => {
 
     expect(getGamePrompt(snapshot, VIEWER_ID)).toEqual({ type: 'select_role' })
     expect(getGamePrompt(snapshot, 'alice')).toEqual({ type: 'wait' })
+  })
+
+  it('names who the game waits for: the role picker, then whoever resolves the role', () => {
+    const snapshot = createTableView()
+    expect(getActingPlayerId(snapshot)).toBe(VIEWER_ID)
+
+    snapshot.phase = 'ROUND_ACTION_RESOLUTION'
+    snapshot.turnState.actionPlayerId = 'bob'
+    expect(getActingPlayerId(snapshot)).toBe('bob')
   })
 
   it('marks only the role owner as privileged councillor', () => {

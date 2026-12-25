@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "build": "nuxt build",
+    "check:build": "node scripts/check-production-build.mjs",
     "dev": "nuxt dev",
     "lint": "eslint .",
     "generate": "nuxt generate",

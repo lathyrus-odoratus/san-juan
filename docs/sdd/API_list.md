@@ -33,6 +33,14 @@
 | POST | `/api/auth/logout` | 結束登入 session，保留上次登入紀錄 |
 | GET | `/api/users/info` | 取得目前登入的 `PlayerProfile`；未登入回 `401 AUTH_ERROR` |
 
+#### 開發專用 API
+
+只在 `npm run dev` 存在，正式建置不包含。
+
+| 方法 | 路徑 | 說明 |
+|------|------|------|
+| POST | `/api/dev/games` | 以四位測試玩家建立私人房間並開局，回傳 `Room` |
+
 ### 大廳 / 房間（Lobby / Room）
 
 | 方法 | 路徑 | 說明 |

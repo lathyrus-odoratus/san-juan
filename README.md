@@ -21,12 +21,24 @@ npm install
 npm run dev      # 開發伺服器 http://localhost:3000（可在 .env 設 PORT 改 port）
 ```
 
+### 一個人測四人局
+
+`npm run dev` 時，每一頁左下角都有測試玩家切換器。
+
+- 按「開新的四人局」會直接開局，並以玩家 1 進入牌桌。
+- 玩家 1–4 各有自己的網址：`http://p1.localhost:3000` 到 `http://p4.localhost:3000`。開啟就會自動登入，可以同時開四個分頁。
+- 要測登入頁或 Discord 登入，請用 `http://localhost:3000`。
+- 請使用 Chrome。修改伺服器程式後 dev server 會重新載入，進行中的牌局會消失。
+
+這個功能在 `modules/dev-players/`，正式建置不會包含它。
+
 ### 完整指令
 
 | 指令 | 說明 |
 |------|------|
 | `npm run dev` | 啟動開發伺服器（預設 port 3000，`.env` 的 `PORT` 可覆寫） |
 | `npm run build` | 正式環境建置 |
+| `npm run check:build` | 檢查建置結果不含開發專用程式（先執行 `npm run build`） |
 | `npm run preview` | 預覽正式環境建置結果 |
 | `npm run lint` | ESLint 檢查 |
 | `npm run test` | 執行單元測試（Vitest） |

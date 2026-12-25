@@ -20,7 +20,7 @@
 - [ ] [#51](https://github.com/lathyrus-odoratus/san-juan/issues/51) 遊戲紀錄改為結構化事件（建築效果都會新增紀錄，先做可避免重工）
 - [ ] [#69](https://github.com/lathyrus-odoratus/san-juan/issues/69) 對局中顯示玩家離線狀態（完成後才能做 [#49](https://github.com/lathyrus-odoratus/san-juan/issues/49)、[#70](https://github.com/lathyrus-odoratus/san-juan/issues/70)、[#71](https://github.com/lathyrus-odoratus/san-juan/issues/71)）
 - [ ] [#46](https://github.com/lathyrus-odoratus/san-juan/issues/46) 在大廳輸入房間碼加入房間（完成後才能做 [#48](https://github.com/lathyrus-odoratus/san-juan/issues/48)、[#56](https://github.com/lathyrus-odoratus/san-juan/issues/56)）
-- [ ] [#35](https://github.com/lathyrus-odoratus/san-juan/issues/35) 開發用四座位切換（之後測試建築效果會用到）
+- [ ] [#35](https://github.com/lathyrus-odoratus/san-juan/issues/35) 開發用測試玩家切換（之後測試建築效果會用到）
 - [ ] [#62](https://github.com/lathyrus-odoratus/san-juan/issues/62) 核對價格牌與 NAS 連線（人工）
 
 ## 低優先（有餘力再做）

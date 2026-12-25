@@ -172,6 +172,7 @@ Software Design Document (SDD) v0.1
 - `server/api/auth/discord/callback.ts`：OAuth token exchange
 - `server/api/auth/guest/`：暱稱登入（`login`）與以上次暱稱繼續（`resume`）
 - `server/utils/lastLogin.ts`：記住上次登入（`sj_last_login`）
+- `modules/dev-players/`：開發用測試玩家切換，只在 `npm run dev` 載入
 - `data/`：遊戲 JSON
 - `types/`：`game.ts`, `room.ts`, `player.ts`, `events.ts`
 

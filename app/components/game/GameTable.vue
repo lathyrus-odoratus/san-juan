@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import GamePlayerPanel from './GamePlayerPanel.vue'
 import { getBuildingLabel, GOOD_NAMES_ZH, ROLE_NAMES_ZH } from '~~/app/utils/gameLabels'
-import { describeTurn, formatPriceCard, getBuildingSlots, getSeatOrder } from '~~/app/utils/gameView'
+import { describeTurn, formatPriceCard, getActingPlayerId, getBuildingSlots, getSeatOrder } from '~~/app/utils/gameView'
 import type { GameView, PlayerView, Role } from '~~/types/game'
 
 // Board layout: opponents clockwise from the viewer (left, top, right), viewer at the bottom.
@@ -35,9 +35,7 @@ function isGovernor(player: PlayerView): boolean {
 }
 
 function isActive(player: PlayerView): boolean {
-  const { phase, turnState } = props.snapshot
-  const activeId = phase === 'ROUND_ROLE_SELECTION' ? turnState.activePlayerId : turnState.actionPlayerId
-  return player.profile.playerId === activeId
+  return player.profile.playerId === getActingPlayerId(props.snapshot)
 }
 
 function getCardDetail(cardId: string): string {

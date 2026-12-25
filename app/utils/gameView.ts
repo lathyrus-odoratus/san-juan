@@ -40,6 +40,12 @@ export function getSeatOrder(snapshot: GameView, viewerId: string): PlayerView[]
   return [...snapshot.players.slice(viewerIndex), ...snapshot.players.slice(0, viewerIndex)]
 }
 
+/** The player the game is waiting for: whoever picks a role, or resolves the current role. */
+export function getActingPlayerId(snapshot: GameView): string | null {
+  const { phase, turnState } = snapshot
+  return phase === 'ROUND_ROLE_SELECTION' ? turnState.activePlayerId : turnState.actionPlayerId
+}
+
 export function getHandLimit(player: PlayerView): number {
   return player.buildings.includes('tower') ? rulesConfig.towerHandLimit : rulesConfig.handLimit
 }
