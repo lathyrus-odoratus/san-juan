@@ -3,11 +3,11 @@ import { computed } from 'vue'
 import GamePlayerPanel from './GamePlayerPanel.vue'
 import { getBuildingLabel, GOOD_NAMES_ZH, ROLE_NAMES_ZH } from '~~/app/utils/gameLabels'
 import { describeTurn, formatPriceCard, getBuildingSlots, getSeatOrder } from '~~/app/utils/gameView'
-import type { GameSnapshot, PlayerState, Role } from '~~/types/game'
+import type { GameView, PlayerView, Role } from '~~/types/game'
 
 // Board layout: opponents clockwise from the viewer (left, top, right), viewer at the bottom.
 const props = defineProps<{
-  snapshot: GameSnapshot
+  snapshot: GameView
   viewerId: string
   guideEntries: string[]
   playerInfoMode: 'hover' | 'always'
@@ -28,13 +28,13 @@ const opponents = computed(() => [
   { player: leftPlayer.value, area: 'left', label: '左側玩家區' },
   { player: topPlayer.value, area: 'top', label: '上方玩家區' },
   { player: rightPlayer.value, area: 'right', label: '右側玩家區' }
-].filter((seat): seat is { player: PlayerState; area: string; label: string } => seat.player !== null))
+].filter((seat): seat is { player: PlayerView; area: string; label: string } => seat.player !== null))
 
-function isGovernor(player: PlayerState): boolean {
+function isGovernor(player: PlayerView): boolean {
   return player.profile.playerId === props.snapshot.turnState.governorPlayerId
 }
 
-function isActive(player: PlayerState): boolean {
+function isActive(player: PlayerView): boolean {
   const { phase, turnState } = props.snapshot
   const activeId = phase === 'ROUND_ROLE_SELECTION' ? turnState.activePlayerId : turnState.actionPlayerId
   return player.profile.playerId === activeId
@@ -68,7 +68,7 @@ function getCardDetail(cardId: string): string {
     <section class="center-zone" aria-label="中央公共區">
       <div class="center-zone__pile">
         <span>Deck</span>
-        <strong>{{ snapshot.deckState.length }}</strong>
+        <strong>{{ snapshot.deckCount }}</strong>
       </div>
       <div class="center-zone__pile">
         <span>Price Card</span>
@@ -76,7 +76,7 @@ function getCardDetail(cardId: string): string {
       </div>
       <div class="center-zone__pile">
         <span>Discard</span>
-        <strong>{{ snapshot.discardState.length }}</strong>
+        <strong>{{ snapshot.discardCount }}</strong>
       </div>
       <div class="center-zone__phase">
         <span>第 {{ snapshot.turnState.round }} 回合</span>
@@ -112,7 +112,7 @@ function getCardDetail(cardId: string): string {
           <span v-if="isGovernor(ownPlayer)">Governor</span>
           <span v-if="isActive(ownPlayer)">Active</span>
           <span v-if="roleByPlayerId.get(ownPlayer.profile.playerId)">{{ ROLE_NAMES_ZH[roleByPlayerId.get(ownPlayer.profile.playerId)!] }}</span>
-          <span>手牌 {{ ownPlayer.hand.length }}</span>
+          <span>手牌 {{ ownPlayer.handCount }}</span>
           <span>建築 {{ ownPlayer.buildings.length }}/12</span>
         </p>
       </div>
@@ -122,17 +122,17 @@ function getCardDetail(cardId: string): string {
           v-for="slot in ownSlots"
           :key="slot.slotKey"
           class="building-card"
-          :class="{ 'building-card--goods': slot.good }"
+          :class="{ 'building-card--goods': slot.hasGood }"
         >
           <strong>{{ getBuildingLabel(slot.cardId)?.nameZh ?? slot.cardId }}</strong>
           <span v-if="buildingTextMode === 'detailed'">{{ getCardDetail(slot.cardId) }}</span>
-          <em v-if="slot.good">有貨物</em>
+          <em v-if="slot.hasGood">有貨物</em>
         </article>
       </div>
 
       <div class="hand-row" aria-label="自己的手牌">
         <article
-          v-for="(cardId, index) in ownPlayer.hand"
+          v-for="(cardId, index) in snapshot.hand"
           :key="`${cardId}-${index}`"
           class="hand-card"
         >

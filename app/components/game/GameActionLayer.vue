@@ -9,11 +9,11 @@ import TraderGoodsModal from './TraderGoodsModal.vue'
 import type { SelectableCard } from './CardSelectorModal.vue'
 import { getBuildingLabel, GOOD_NAMES_ZH } from '~~/app/utils/gameLabels'
 import { findPlayer, getBuildingSlots, getGamePrompt, getPromptKey } from '~~/app/utils/gameView'
-import type { GameSnapshot, Role } from '~~/types/game'
+import type { GameView, Role } from '~~/types/game'
 
 // Opens the modal for whatever the server is waiting on from the viewer.
 const props = defineProps<{
-  snapshot: GameSnapshot
+  snapshot: GameView
   viewerId: string
 }>()
 
@@ -52,14 +52,14 @@ watch(promptKey, () => {
 })
 
 const emptyFactories = computed<SelectableCard[]>(() => slots.value
-  .filter(slot => slot.isProduction && !slot.good)
+  .filter(slot => slot.isProduction && !slot.hasGood)
   .map(slot => ({
     id: slot.slotKey,
     title: getBuildingLabel(slot.cardId)?.nameZh ?? slot.cardId,
     subtitle: slot.goodType ? `生產${GOOD_NAMES_ZH[slot.goodType]}` : undefined
   })))
 const loadedFactories = computed<SelectableCard[]>(() => slots.value
-  .filter(slot => slot.isProduction && slot.good)
+  .filter(slot => slot.isProduction && slot.hasGood)
   .map(slot => ({
     id: slot.slotKey,
     title: getBuildingLabel(slot.cardId)?.nameZh ?? slot.cardId,
@@ -67,11 +67,8 @@ const loadedFactories = computed<SelectableCard[]>(() => slots.value
     meta: slot.goodType ?? undefined
   })))
 const prices = computed<Record<string, number>>(() => ({ ...(props.snapshot.turnState.priceCard ?? {}) }))
-const councilCards = computed<SelectableCard[]>(() => {
-  const drawCount = prompt.value.type === 'council' ? prompt.value.drawCount : 0
-  return props.snapshot.deckState.slice(0, drawCount).map((cardId, index) => toSelectableCard(cardId, index))
-})
-const handCards = computed<SelectableCard[]>(() => (viewer.value?.hand ?? []).map((cardId, index) => toSelectableCard(cardId, index)))
+const councilCards = computed<SelectableCard[]>(() => props.snapshot.councilCards.map((cardId, index) => toSelectableCard(cardId, index)))
+const handCards = computed<SelectableCard[]>(() => props.snapshot.hand.map((cardId, index) => toSelectableCard(cardId, index)))
 
 function toSelectableCard(cardId: string, index: number): SelectableCard {
   const card = getBuildingLabel(cardId)
@@ -110,7 +107,7 @@ function confirmCouncil(keptSelectorId: string): void {
     <BuilderBuildModal
       v-else-if="prompt.type === 'build'"
       :key="promptKey"
-      :hand-card-ids="viewer?.hand ?? []"
+      :hand-card-ids="snapshot.hand"
       :built-city-card-ids="viewer?.buildings ?? []"
       :is-privileged="prompt.isPrivileged"
       @cancel="emit('skip')"

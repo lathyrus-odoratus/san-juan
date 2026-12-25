@@ -1,7 +1,7 @@
 // Socket.io event contracts (namespace `/game`)
 
 import type { Room } from './room'
-import type { GameSnapshot, Role } from './game'
+import type { GameView, Role } from './game'
 
 export interface ChatMessage {
   playerId: string
@@ -27,7 +27,8 @@ export interface ServerToClientEvents {
   'server:role_selection_start': (payload: { gameId: string; playerId: string }) => void
   'server:role_selected': (payload: { gameId: string; playerId: string; role: Role }) => void
   'server:action_prompt': (payload: { gameId: string; playerId: string; role: Role }) => void
-  'server:game_state_updated': (snapshot: GameSnapshot) => void
+  // Sent to each player separately, cut down to what that player may see.
+  'server:game_state_updated': (view: GameView) => void
   'server:error': (error: ServerError) => void
 }
 

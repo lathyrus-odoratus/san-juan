@@ -1,7 +1,7 @@
 import rulesConfig from '~~/data/rules.config.json'
 import { getBuildingSlotKeys } from '~~/app/composables/useGameEngine'
 import { getBuildingLabel, GOOD_NAMES_ZH, ROLE_NAMES_ZH } from '~~/app/utils/gameLabels'
-import type { GameSnapshot, PlayerState, PriceCard } from '~~/types/game'
+import type { GameView, PlayerView, PriceCard } from '~~/types/game'
 
 /**
  * What the viewing player has to do right now, derived from the server snapshot.
@@ -11,7 +11,7 @@ export type GamePrompt =
   | { type: 'build'; isPrivileged: boolean }
   | { type: 'produce'; isPrivileged: boolean }
   | { type: 'trade'; isPrivileged: boolean }
-  | { type: 'council'; isPrivileged: boolean; drawCount: number }
+  | { type: 'council'; isPrivileged: boolean }
   | { type: 'discard'; handLimit: number }
   | { type: 'wait' }
   | { type: 'game_end' }
@@ -21,17 +21,17 @@ export interface BuildingSlot {
   cardId: string
   isProduction: boolean
   goodType: keyof PriceCard | null
-  good: string | null
+  hasGood: boolean
 }
 
-export function findPlayer(snapshot: GameSnapshot, playerId: string): PlayerState | null {
+export function findPlayer(snapshot: GameView, playerId: string): PlayerView | null {
   return snapshot.players.find(player => player.profile.playerId === playerId) ?? null
 }
 
 /**
  * Players in clockwise order starting with the viewer, so the viewer always sits at the bottom.
  */
-export function getSeatOrder(snapshot: GameSnapshot, viewerId: string): PlayerState[] {
+export function getSeatOrder(snapshot: GameView, viewerId: string): PlayerView[] {
   const viewerIndex = snapshot.players.findIndex(player => player.profile.playerId === viewerId)
   if (viewerIndex === -1) {
     return [...snapshot.players]
@@ -40,16 +40,16 @@ export function getSeatOrder(snapshot: GameSnapshot, viewerId: string): PlayerSt
   return [...snapshot.players.slice(viewerIndex), ...snapshot.players.slice(0, viewerIndex)]
 }
 
-export function getHandLimit(player: PlayerState): number {
+export function getHandLimit(player: PlayerView): number {
   return player.buildings.includes('tower') ? rulesConfig.towerHandLimit : rulesConfig.handLimit
 }
 
-export function isRolePrivileged(snapshot: GameSnapshot, playerId: string): boolean {
+export function isRolePrivileged(snapshot: GameView, playerId: string): boolean {
   const role = snapshot.turnState.selectedRole
   return snapshot.turnState.selectedRoles.some(selected => selected.role === role && selected.playerId === playerId)
 }
 
-export function getBuildingSlots(player: PlayerState): BuildingSlot[] {
+export function getBuildingSlots(player: PlayerView): BuildingSlot[] {
   const slotKeys = getBuildingSlotKeys(player.buildings)
   return player.buildings.map((cardId, index) => {
     const slotKey = slotKeys[index] ?? cardId
@@ -59,12 +59,12 @@ export function getBuildingSlots(player: PlayerState): BuildingSlot[] {
       cardId,
       isProduction: label?.category === 'production',
       goodType: label?.goodType ?? null,
-      good: player.goods[slotKey] ?? null
+      hasGood: player.goods[slotKey] ?? false
     }
   })
 }
 
-export function getGamePrompt(snapshot: GameSnapshot, viewerId: string): GamePrompt {
+export function getGamePrompt(snapshot: GameView, viewerId: string): GamePrompt {
   const { phase, turnState } = snapshot
   if (phase === 'GAME_END') {
     return { type: 'game_end' }
@@ -92,7 +92,7 @@ export function getGamePrompt(snapshot: GameSnapshot, viewerId: string): GamePro
     case 'Trader':
       return { type: 'trade', isPrivileged }
     case 'Councillor':
-      return { type: 'council', isPrivileged, drawCount: isPrivileged ? 5 : 2 }
+      return { type: 'council', isPrivileged }
     default:
       // The Prospector draw is resolved by the server as soon as the role is selected.
       return { type: 'wait' }
@@ -102,12 +102,12 @@ export function getGamePrompt(snapshot: GameSnapshot, viewerId: string): GamePro
 /**
  * Changes whenever a new decision is asked of someone; used to reset modal state.
  */
-export function getPromptKey(snapshot: GameSnapshot): string {
+export function getPromptKey(snapshot: GameView): string {
   const { turnState } = snapshot
   return [snapshot.phase, turnState.round, turnState.selectedRoles.length, turnState.selectedRole, turnState.actionPlayerId, turnState.activePlayerId].join(':')
 }
 
-export function describeTurn(snapshot: GameSnapshot): string {
+export function describeTurn(snapshot: GameView): string {
   const name = (playerId: string | null): string => (playerId && findPlayer(snapshot, playerId)?.profile.username) || '玩家'
   const { phase, turnState } = snapshot
 

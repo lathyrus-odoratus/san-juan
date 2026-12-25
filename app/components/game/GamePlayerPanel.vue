@@ -2,11 +2,11 @@
 import { computed } from 'vue'
 import { getBuildingLabel, ROLE_NAMES_ZH } from '~~/app/utils/gameLabels'
 import { getBuildingSlots } from '~~/app/utils/gameView'
-import type { PlayerState, Role } from '~~/types/game'
+import type { PlayerView, Role } from '~~/types/game'
 
 // Opponent seat: identity, hand size, and buildings (with goods) — never the hand contents.
 const props = defineProps<{
-  player: PlayerState
+  player: PlayerView
   isGovernor: boolean
   isActive: boolean
   selectedRole: Role | null
@@ -14,7 +14,7 @@ const props = defineProps<{
 }>()
 
 const slots = computed(() => getBuildingSlots(props.player))
-const goodsCount = computed(() => slots.value.filter(slot => slot.good).length)
+const goodsCount = computed(() => slots.value.filter(slot => slot.hasGood).length)
 const productionCount = computed(() => slots.value.filter(slot => slot.isProduction).length)
 const initials = computed(() => props.player.profile.username.slice(0, 2).toUpperCase())
 </script>
@@ -38,7 +38,7 @@ const initials = computed(() => props.player.profile.username.slice(0, 2).toUppe
     </div>
     <div class="player-panel__cards" aria-label="其他玩家手牌張數">
       <span class="card-back-stack" />
-      <strong>{{ player.hand.length }}</strong>
+      <strong>{{ player.handCount }}</strong>
     </div>
     <div class="player-panel__details" :class="{ 'player-panel__details--always': showDetails }">
       <span>Building {{ player.buildings.length }}</span>
@@ -47,9 +47,9 @@ const initials = computed(() => props.player.profile.username.slice(0, 2).toUppe
         <li
           v-for="slot in slots"
           :key="slot.slotKey"
-          :class="{ 'player-panel__building--goods': slot.good }"
+          :class="{ 'player-panel__building--goods': slot.hasGood }"
         >
-          {{ getBuildingLabel(slot.cardId)?.nameZh ?? slot.cardId }}<template v-if="slot.good">
+          {{ getBuildingLabel(slot.cardId)?.nameZh ?? slot.cardId }}<template v-if="slot.hasGood">
             ●
           </template>
         </li>
