@@ -564,17 +564,27 @@ function canBuild(state: GameSnapshot, action: Extract<GameAction, { type: 'BUIL
   return action.payment.length === cost && hasCardsForPayment(player.hand, action.cardId, action.payment)
 }
 
+/**
+ * The cards the player is choosing from right now as Councillor; empty when it is not their choice.
+ */
+export function getCouncilCards(state: GameSnapshot, playerId: string): string[] {
+  return isCurrentRoleAction(state, playerId, 'Councillor')
+    ? state.deckState.slice(0, getRoleLimit(state, playerId, 2, 5))
+    : []
+}
+
 function canCouncil(state: GameSnapshot, action: Extract<GameAction, { type: 'COUNCIL' }>): boolean {
   if (!isCurrentRoleAction(state, action.playerId, 'Councillor')) {
     return false
   }
 
   const drawCount = getRoleLimit(state, action.playerId, 2, 5)
+  const councilCards = getCouncilCards(state, action.playerId)
   const selectedCards = [...action.keptCardIds, ...action.discardedCardIds]
   return action.keptCardIds.length === 1
     && action.discardedCardIds.length === drawCount - 1
-    && state.deckState.length >= drawCount
-    && hasSameCardCounts(state.deckState.slice(0, drawCount), selectedCards)
+    && councilCards.length === drawCount
+    && hasSameCardCounts(councilCards, selectedCards)
 }
 
 function canDiscardForHandLimit(state: GameSnapshot, action: Extract<GameAction, { type: 'DISCARD' }>): boolean {

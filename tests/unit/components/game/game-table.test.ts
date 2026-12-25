@@ -2,12 +2,12 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import GameTable from '~~/app/components/game/GameTable.vue'
 import packageInfo from '~~/package.json'
-import { createTableSnapshot, VIEWER_ID } from '../../fixtures/gameSnapshot'
+import { createTableSnapshot, createTableView, VIEWER_ID } from '../../fixtures/gameSnapshot'
 
 function mountTable(viewerId = VIEWER_ID, snapshot = createTableSnapshot()) {
   return mount(GameTable, {
     props: {
-      snapshot,
+      snapshot: createTableView(snapshot, viewerId),
       viewerId,
       guideEntries: ['輪到 You 選擇職業'],
       playerInfoMode: 'hover',

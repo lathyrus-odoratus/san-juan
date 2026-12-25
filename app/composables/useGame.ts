@@ -1,12 +1,12 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import type { ServerError } from '~~/types/events'
-import type { GameLogEntry, GameResult, GameSnapshot, Role } from '~~/types/game'
+import type { GameLogEntry, GameResult, GameView, Role } from '~~/types/game'
 
 export type GameLoadError = 'AUTH_ERROR' | 'GAME_ACCESS_DENIED' | 'GAME_NOT_FOUND' | 'UNKNOWN'
 
 export interface UseGameReturn {
-  snapshot: Ref<GameSnapshot | null>
+  snapshot: Ref<GameView | null>
   log: Ref<GameLogEntry[]>
   result: Ref<GameResult | null>
   loadError: Ref<GameLoadError | null>
@@ -31,10 +31,10 @@ const ACTION_ERROR_MESSAGES: Record<string, string> = {
 
 /**
  * Server-authoritative game state: one REST load on entry (and on reconnect),
- * then every change arrives as a `server:game_state_updated` broadcast.
+ * then every change arrives as a `server:game_state_updated` event, cut down to what this player may see.
  */
 export function useGame(gameId: Ref<string>): UseGameReturn {
-  const snapshot = ref<GameSnapshot | null>(null)
+  const snapshot = ref<GameView | null>(null)
   const log = ref<GameLogEntry[]>([])
   const result = ref<GameResult | null>(null)
   const loadError = ref<GameLoadError | null>(null)
@@ -44,7 +44,7 @@ export function useGame(gameId: Ref<string>): UseGameReturn {
 
   async function reload(): Promise<void> {
     try {
-      const state = await $fetch<GameSnapshot>(`/api/games/${gameId.value}/state`)
+      const state = await $fetch<GameView>(`/api/games/${gameId.value}/state`)
       applySnapshot(state)
       loadError.value = null
       // Not while connecting: a second CONNECT packet makes the server close the connection.
@@ -61,7 +61,7 @@ export function useGame(gameId: Ref<string>): UseGameReturn {
     }
   }
 
-  function applySnapshot(state: GameSnapshot): void {
+  function applySnapshot(state: GameView): void {
     snapshot.value = state
     actionError.value = null
     void refreshLog()
@@ -88,7 +88,7 @@ export function useGame(gameId: Ref<string>): UseGameReturn {
     }
   }
 
-  function onGameStateUpdated(state: GameSnapshot): void {
+  function onGameStateUpdated(state: GameView): void {
     if (state.gameId === gameId.value) {
       applySnapshot(state)
     }

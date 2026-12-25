@@ -7,8 +7,9 @@ import { getRoom } from '~~/server/utils/roomStore'
 import { emitChatMessage, onRoomSocketEvent } from '~~/server/utils/roomSocketEvents'
 import type { Room } from '~~/types/room'
 import { dispatchGameActionForPlayer } from '~~/server/utils/gameStore'
+import { createGameView } from '~~/server/utils/playerView'
 
-/** Kept on each connection so a player can be found and unsubscribed later. */
+/** Kept on each connection, so every connection of one player can be found. */
 export interface GameSocketData {
   playerId?: string
 }
@@ -278,6 +279,10 @@ export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
   gameNamespace.on('connection', (socket) => {
     // Identity comes from the session cookie in the handshake, never from the client payload.
     const senderPromise = getAuthSessionFromRequest(socket.request).catch(() => null)
+    // Registered before any handler awaits the sender, so a player is reachable before their first action.
+    void senderPromise.then((sender) => {
+      socket.data.playerId = sender?.playerId
+    })
 
     socket.on('client:join_room', async (payload) => {
       const sender = await senderPromise
@@ -383,7 +388,6 @@ export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
   function subscribe(socket: GameSocket, player: PlayerProfile | null, roomId: string): JoinRoomResult {
     const result = resolveJoinRoom(player, roomId)
     if (result.type === 'room_joined') {
-      socket.data.playerId = player?.playerId
       socket.join(result.room.roomId)
     }
     return result
@@ -399,8 +403,19 @@ export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
   }
 
   function broadcastGameState(gameId: string, snapshot: GameSnapshot): void {
+    for (const { profile } of snapshot.players) {
+      // A seated player gets the state even before subscribing. Without a seat, only a connection
+      // still subscribed does: the players left behind when the host closed the room mid-game.
+      const isSeated = resolveJoinRoom(profile, snapshot.roomId).type === 'room_joined'
+      const view = createGameView(snapshot, profile.playerId)
+      for (const socket of gameNamespace.sockets.values()) {
+        if (socket.data.playerId === profile.playerId && (isSeated || socket.rooms.has(snapshot.roomId))) {
+          socket.emit('server:game_state_updated', view)
+        }
+      }
+    }
+
     const room = gameNamespace.to(snapshot.roomId)
-    room.emit('server:game_state_updated', snapshot)
 
     if (snapshot.phase === 'ROUND_ROLE_SELECTION') {
       room.emit('server:role_selection_start', { gameId, playerId: snapshot.turnState.activePlayerId })

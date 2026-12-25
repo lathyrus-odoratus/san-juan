@@ -1,8 +1,9 @@
-import type { GameAction, GameLogEntry, GameResult, GameSnapshot } from '~~/types/game'
+import type { GameAction, GameLogEntry, GameResult, GameSnapshot, GameView } from '~~/types/game'
 import type { Room } from '~~/types/room'
 import type { PlayerProfile } from '~~/types/player'
 import { calculateGameResult, dispatchGameAction, useGameEngine } from '~~/app/composables/useGameEngine'
 import { getBuildingName, ROLE_NAMES_ZH } from '~~/app/utils/gameLabels'
+import { createGameView, createPublicActionPayload } from '~~/server/utils/playerView'
 
 interface GameRecord {
   snapshot: GameSnapshot
@@ -66,7 +67,8 @@ export function createGameForRoom(room: Room): GameSnapshot {
 
   const timestamp = now()
   const engine = useGameEngine()
-  const snapshot = engine.createGame(room.roomId, room.players.map(roomPlayer => ({
+  // The seed decides the whole deck order, so it must not be an id the clients know.
+  const snapshot = engine.createGame(createId('seed'), room.players.map(roomPlayer => ({
     playerId: roomPlayer.playerId,
     username: roomPlayer.username,
     avatar: roomPlayer.avatar
@@ -97,10 +99,10 @@ export function createGameForRoom(room: Room): GameSnapshot {
   return cloneSnapshot(snapshot)
 }
 
-export function getGameState(gameId: string, player: PlayerProfile): GameSnapshot {
+export function getGameState(gameId: string, player: PlayerProfile): GameView {
   const record = requireGameRecord(gameId)
   assertGameAccess(record.snapshot, player)
-  return cloneSnapshot(record.snapshot)
+  return createGameView(record.snapshot, player.playerId)
 }
 
 export function getGameLog(gameId: string, player: PlayerProfile): GameLogEntry[] {
@@ -154,7 +156,7 @@ export function assertGameAccess(snapshot: GameSnapshot, player: PlayerProfile):
 }
 
 function createActionLogEntry(snapshot: GameSnapshot, action: GameAction): GameLogEntry {
-  return createLogEntry(snapshot, action.type, createActionLogMessage(snapshot, action), { ...action })
+  return createLogEntry(snapshot, action.type, createActionLogMessage(snapshot, action), createPublicActionPayload(action))
 }
 
 function createLogEntry(snapshot: GameSnapshot, type: string, message: string, payload?: Record<string, unknown>): GameLogEntry {

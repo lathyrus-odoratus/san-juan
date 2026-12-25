@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import GameActionLayer from '~~/app/components/game/GameActionLayer.vue'
 import type { GameSnapshot, Role } from '~~/types/game'
-import { createTableSnapshot, VIEWER_ID } from '../../fixtures/gameSnapshot'
+import { createTableSnapshot, createTableView, VIEWER_ID } from '../../fixtures/gameSnapshot'
 
 function actionState(role: Role, actionPlayerId = VIEWER_ID): GameSnapshot {
   const snapshot = createTableSnapshot()
@@ -15,7 +15,7 @@ function actionState(role: Role, actionPlayerId = VIEWER_ID): GameSnapshot {
 }
 
 function mountLayer(snapshot: GameSnapshot) {
-  return mount(GameActionLayer, { props: { snapshot, viewerId: VIEWER_ID } })
+  return mount(GameActionLayer, { props: { snapshot: createTableView(snapshot), viewerId: VIEWER_ID } })
 }
 
 async function clickButton(wrapper: ReturnType<typeof mountLayer>, text: string): Promise<void> {
