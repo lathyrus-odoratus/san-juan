@@ -14,7 +14,7 @@ export default defineNuxtConfig({
       tailwindcss(),
     ],
   },
-  css: ['./app/assets/css/main.css'],
+  css: ['~/assets/css/main.css'],
   modules: ['@nuxt/eslint', '@nuxt/test-utils/module','@nuxt/ui'],
   runtimeConfig: {
     discordClientId: '',

@@ -1,5 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { exchangeDiscordCode } from '~~/server/utils/discord'
+
+// Nuxt auto-imports $fetch, so stubbing the global would let requests reach Discord.
+const { fetchMock } = vi.hoisted(() => ({ fetchMock: vi.fn() }))
+mockNuxtImport('$fetch', () => fetchMock)
 
 const credentials = {
   clientId: 'test-client-id',
@@ -8,15 +13,14 @@ const credentials = {
 }
 
 describe('exchangeDiscordCode (OAuth callback token exchange)', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
+  beforeEach(() => {
+    fetchMock.mockReset()
   })
 
   it('成功時將 Discord token/user response 轉換為 PlayerProfile', async () => {
-    const fetchMock = vi.fn()
+    fetchMock
       .mockResolvedValueOnce({ access_token: 'abc123', token_type: 'Bearer' })
       .mockResolvedValueOnce({ id: 'discord-1', username: 'tester', avatar: 'avatar-hash' })
-    vi.stubGlobal('$fetch', fetchMock)
 
     const profile = await exchangeDiscordCode('valid-code', credentials)
 
@@ -39,17 +43,15 @@ describe('exchangeDiscordCode (OAuth callback token exchange)', () => {
   })
 
   it('token exchange 失敗時拋出錯誤，讓 callback 導回登入頁', async () => {
-    const fetchMock = vi.fn().mockRejectedValueOnce(new Error('invalid_grant'))
-    vi.stubGlobal('$fetch', fetchMock)
+    fetchMock.mockRejectedValueOnce(new Error('invalid_grant'))
 
     await expect(exchangeDiscordCode('invalid-code', credentials)).rejects.toThrow('invalid_grant')
   })
 
   it('avatar 為 null 時仍能正確轉換', async () => {
-    const fetchMock = vi.fn()
+    fetchMock
       .mockResolvedValueOnce({ access_token: 'abc123', token_type: 'Bearer' })
       .mockResolvedValueOnce({ id: 'discord-2', username: 'no-avatar', avatar: null })
-    vi.stubGlobal('$fetch', fetchMock)
 
     const profile = await exchangeDiscordCode('valid-code', credentials)
 
