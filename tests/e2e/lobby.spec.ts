@@ -131,3 +131,24 @@ test('a private room stays out of the public list when its updates reach the lob
   // Other tests leave public rooms behind, so check this room only: listed once, under "my rooms".
   await expect(page.getByText(`房間代碼：${roomCode}`)).toHaveCount(1)
 })
+
+test('a player kicked while offline goes back to the lobby once reconnected (#33)', async ({ browser }) => {
+  const { host, room, page } = await roomWithWaitingPlayer(browser)
+  const { players } = await (await host.request.get(`/api/rooms/${room.roomId}`)).json() as Room
+  // Seated right after the host: the guest whose page is open.
+  const kickedPlayerId = players[1]!.playerId
+
+  // Cut the socket only. The poll already waiting on the server still gets one answer, so let a
+  // harmless update use it up; the next poll fails and the page is disconnected.
+  const disconnected = page.waitForEvent('requestfailed', request => request.url().includes('/socket.io/'))
+  await page.route('**/socket.io/**', route => route.abort())
+  await host.request.put(`/api/rooms/${room.roomId}/ready`, { data: { isReady: true } })
+  await disconnected
+
+  await host.request.post(`/api/rooms/${room.roomId}/kick/${kickedPlayerId}`)
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/\/room\//)
+  await page.unroute('**/socket.io/**')
+
+  await expect(page).toHaveURL(/\/lobby$/, { timeout: 15000 })
+})

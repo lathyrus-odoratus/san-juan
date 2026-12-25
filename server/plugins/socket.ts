@@ -1,8 +1,8 @@
 import { Server as Engine } from 'engine.io'
 import { Server } from 'socket.io'
 import { defineEventHandler } from 'h3'
-import type { ClientToServerEvents, ServerToClientEvents } from '~~/types/events'
 import { setupGameSocketServer } from '~~/server/utils/gameSocketServer'
+import type { GameIoServer } from '~~/server/utils/gameSocketServer'
 
 /**
  * Socket.io is bound to Nitro's router rather than the `listen` hook:
@@ -15,7 +15,7 @@ import { setupGameSocketServer } from '~~/server/utils/gameSocketServer'
  */
 export default defineNitroPlugin((nitroApp) => {
   const engine = new Engine({ transports: ['polling'] })
-  const io = new Server<ClientToServerEvents, ServerToClientEvents>()
+  const io: GameIoServer = new Server()
   io.bind(engine as unknown as Parameters<typeof io.bind>[0])
 
   const gameSocketServer = setupGameSocketServer(io)

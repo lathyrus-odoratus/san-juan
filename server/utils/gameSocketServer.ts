@@ -1,4 +1,4 @@
-import type { Server } from 'socket.io'
+import type { DefaultEventsMap, Server, Socket } from 'socket.io'
 import type { ChatMessage, ClientToServerEvents, ServerError, ServerToClientEvents } from '~~/types/events'
 import type { GameAction, GameSnapshot, Role } from '~~/types/game'
 import type { PlayerProfile } from '~~/types/player'
@@ -8,7 +8,13 @@ import { emitChatMessage, onRoomSocketEvent } from '~~/server/utils/roomSocketEv
 import type { Room } from '~~/types/room'
 import { dispatchGameActionForPlayer } from '~~/server/utils/gameStore'
 
-export type GameIoServer = Server<ClientToServerEvents, ServerToClientEvents>
+/** Kept on each connection so a player can be found and unsubscribed later. */
+export interface GameSocketData {
+  playerId?: string
+}
+
+export type GameIoServer = Server<ClientToServerEvents, ServerToClientEvents, DefaultEventsMap, GameSocketData>
+type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents, DefaultEventsMap, GameSocketData>
 
 export interface GameSocketServer {
   close: () => void
@@ -39,11 +45,34 @@ export type GameActionResult =
  */
 export type GameActionFactory = (playerId: string) => GameAction
 
-export function resolveJoinRoom(roomId: string): JoinRoomResult {
+/** Whether the player has a seat in the room, which every room broadcast and chat message needs. */
+export function resolveJoinRoom(player: PlayerProfile | null, roomId: string): JoinRoomResult {
+  if (!player) {
+    return {
+      type: 'error',
+      error: {
+        code: 'AUTH_ERROR',
+        message: 'Login is required to receive room updates.'
+      }
+    }
+  }
+
   try {
+    const room = getRoom(roomId)
+    if (!room.players.some(roomPlayer => roomPlayer.playerId === player.playerId)) {
+      return {
+        type: 'error',
+        error: {
+          code: 'ROOM_ACCESS_DENIED',
+          message: 'Only players seated in the room can do this.',
+          roomId: room.roomId
+        }
+      }
+    }
+
     return {
       type: 'room_joined',
-      room: getRoom(roomId)
+      room
     }
   }
   catch {
@@ -83,36 +112,19 @@ export function resolveSendMessage(
     }
   }
 
-  try {
-    const room = getRoom(roomId)
-    if (!room.players.some(roomPlayer => roomPlayer.playerId === sender.playerId)) {
-      return {
-        type: 'error',
-        error: {
-          code: 'ROOM_ACCESS_DENIED',
-          message: 'Only players seated in the room can chat.'
-        }
-      }
-    }
-
-    return {
-      type: 'chat_message',
-      roomId,
-      message: {
-        playerId: sender.playerId,
-        username: sender.username,
-        content: trimmedContent,
-        sentAt: Date.now()
-      }
-    }
+  const membership = resolveJoinRoom(sender, roomId)
+  if (membership.type === 'error') {
+    return membership
   }
-  catch {
-    return {
-      type: 'error',
-      error: {
-        code: 'ROOM_NOT_FOUND',
-        message: 'Room does not exist or has been closed.'
-      }
+
+  return {
+    type: 'chat_message',
+    roomId,
+    message: {
+      playerId: sender.playerId,
+      username: sender.username,
+      content: trimmedContent,
+      sentAt: Date.now()
     }
   }
 }
@@ -244,7 +256,14 @@ export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
 
     if (event.type === 'player_kicked') {
       gameNamespace.to(event.room.roomId).emit('server:player_kicked', { playerId: event.playerId })
+      // After the notice, so the kicked player still learns about it.
+      unsubscribePlayer(event.room.roomId, event.playerId)
       gameNamespace.to(event.room.roomId).emit('server:room_updated', event.room)
+      return
+    }
+
+    if (event.type === 'player_left') {
+      unsubscribePlayer(event.roomId, event.playerId)
       return
     }
 
@@ -260,40 +279,44 @@ export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
     // Identity comes from the session cookie in the handshake, never from the client payload.
     const senderPromise = getAuthSessionFromRequest(socket.request).catch(() => null)
 
-    socket.on('client:join_room', (payload) => {
-      const result = resolveJoinRoom(payload.roomId)
+    socket.on('client:join_room', async (payload) => {
+      const sender = await senderPromise
+      const result = subscribe(socket, sender, payload.roomId)
       if (result.type === 'error') {
         socket.emit('server:error', result.error)
         return
       }
 
-      socket.join(result.room.roomId)
       socket.emit('server:room_joined', result.room)
     })
 
-    socket.on('client:leave_room', (payload) => {
+    socket.on('client:leave_room', async (payload) => {
+      // Joining waits for the sender too; without this a leave could overtake an earlier join.
+      await senderPromise
       socket.leave(payload.roomId)
     })
 
     socket.on('client:send_message', async (payload) => {
-      const result = resolveSendMessage(await senderPromise, payload.roomId, payload.content)
+      const sender = await senderPromise
+      const result = resolveSendMessage(sender, payload.roomId, payload.content)
       if (result.type === 'error') {
         socket.emit('server:error', result.error)
         return
       }
 
-      socket.join(result.roomId)
+      subscribe(socket, sender, result.roomId)
       emitChatMessage(result.roomId, result.message)
     })
 
     socket.on('client:select_role', async (payload) => {
-      const result = resolveSelectRole(await senderPromise, payload.gameId, payload.role)
+      const sender = await senderPromise
+      const result = resolveSelectRole(sender, payload.gameId, payload.role)
       if (result.type === 'error') {
         socket.emit('server:error', result.error)
         return
       }
 
-      socket.join(result.snapshot.roomId)
+      subscribe(socket, sender, result.snapshot.roomId)
       gameNamespace.to(result.snapshot.roomId).emit('server:role_selected', {
         gameId: result.gameId,
         playerId: result.playerId,
@@ -303,24 +326,26 @@ export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
     })
 
     socket.on('client:skip_action', async (payload) => {
-      const result = resolveSkipAction(await senderPromise, payload.gameId)
+      const sender = await senderPromise
+      const result = resolveSkipAction(sender, payload.gameId)
       if (result.type === 'error') {
         socket.emit('server:error', result.error)
         return
       }
 
-      socket.join(result.snapshot.roomId)
+      subscribe(socket, sender, result.snapshot.roomId)
       broadcastGameState(result.gameId, result.snapshot)
     })
 
     async function performGameAction(gameId: string, createAction: GameActionFactory): Promise<void> {
-      const result = resolveGameAction(await senderPromise, gameId, createAction)
+      const sender = await senderPromise
+      const result = resolveGameAction(sender, gameId, createAction)
       if (result.type === 'error') {
         socket.emit('server:error', result.error)
         return
       }
 
-      socket.join(result.snapshot.roomId)
+      subscribe(socket, sender, result.snapshot.roomId)
       broadcastGameState(result.gameId, result.snapshot)
     }
 
@@ -353,6 +378,25 @@ export function setupGameSocketServer(io: GameIoServer): GameSocketServer {
       cardIds: payload.cardIds
     })))
   })
+
+  /** The only way into a room's broadcasts; someone without a seat is never subscribed. */
+  function subscribe(socket: GameSocket, player: PlayerProfile | null, roomId: string): JoinRoomResult {
+    const result = resolveJoinRoom(player, roomId)
+    if (result.type === 'room_joined') {
+      socket.data.playerId = player?.playerId
+      socket.join(result.room.roomId)
+    }
+    return result
+  }
+
+  /** Stop the room's broadcasts on every connection the player has open. */
+  function unsubscribePlayer(roomId: string, playerId: string): void {
+    for (const socket of gameNamespace.sockets.values()) {
+      if (socket.data.playerId === playerId) {
+        socket.leave(roomId)
+      }
+    }
+  }
 
   function broadcastGameState(gameId: string, snapshot: GameSnapshot): void {
     const room = gameNamespace.to(snapshot.roomId)
