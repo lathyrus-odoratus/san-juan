@@ -1,13 +1,9 @@
 # San Juan Online 待辦
 
-更新日期：2026-12-18。後續待辦集中維護在本頁。歷史紀錄與完成日期的依據見下方來源。
+更新日期：2026-12-25。後續待辦集中維護在本頁。歷史紀錄與完成日期的依據見下方來源。
 
 ## 高優先
 
-- [ ] **清掉 CI 的 annotation 警告**。[CI run 50335597820](https://github.com/lathyrus-odoratus/san-juan/actions/runs/50335597820)（2026-12-19）有 7 個 warning 和 1 個 notice。
-  - Node 20 淘汰（3 個 warning，每個 job 一個）：`actions/checkout@v4` 和 `actions/setup-node@v4` 以 Node 20 為 runtime，目前被 GitHub 強制改用 Node 24 執行。升級到新版，2026-12-19 查到的最新版是 checkout `v7.0.1`、setup-node `v7.2.0`。`actions/upload-artifact@v4` 只在 E2E 失敗時執行，這次沒有警告，但問題相同，一併升級（最新版 `v7.0.2`）。升級前先看各 action 的 release notes 有無不相容的變更。原低優先的「更新使用 Node 20 runtime 的 GitHub Actions」併入此項。
-  - ESLint `vue/first-attribute-linebreak`（4 個 warning）：`app/pages/game/[id].vue` 第 127、130、134、172 行，第一個屬性前缺換行，`npx eslint --fix 'app/pages/game/[id].vue'` 可自動修正。也就是本機 `npm run lint` 一直出現的 4 個 warning。
-  - Playwright Run Summary（1 個 notice）：E2E 結果摘要（15 passed），不需處理。
 - [ ] **整理首頁與大廳的分工及導覽**。釐清首頁入口與大廳房間管理的定位，補上輸入房間碼的加入入口，確認對局中誤點品牌連結的行為。見 [#29](https://github.com/lathyrus-odoratus/san-juan/issues/29)。
 - [ ] **讓遊戲頁填滿視窗**。處理共用 header 和外層容器造成的多餘高度，驗證手機版是否符合單欄直向規格。
 - [ ] **在 `sj.miao-bao.cc` 用四個 Discord 帳號驗收完整一局**。
@@ -59,6 +55,7 @@
 
 | 日期 | 已完成事項 | 依據 |
 | --- | --- | --- |
+| 2026-12-25 | 清掉 CI 的 7 個 annotation 警告：`checkout`、`setup-node`、`upload-artifact` 升級到 v7（Node 24 runtime），修正遊戲頁 4 個 ESLint 換行警告。 | `72a879b`、[CI run 51794284486](https://github.com/lathyrus-odoratus/san-juan/actions/runs/51794284486) |
 | 2026-12-18 | 既有玩家可從大廳回到房間或對局：公開列表對自己的對局顯示「返回遊戲」，未加入者不顯示加入入口；大廳「我的房間」列出自己所在的房間，含私人房間。重新部署後房間不保留，見待釐清。 | `b4d89c3`、`1945bbc`（#25） |
 | 2026-12-18 | 登出後回到首頁。「未登入時導向登入頁」以此結案，直接開啟 `/lobby`、`/room/:id`、`/game/:id` 不另做導向。 | `5dd95b0` |
 | 2026-12-11 | 修正建立房間按鈕連點時重複送出。 | `5ceca49` |
