@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useGameEngine } from '~~/app/composables/useGameEngine'
+import buildingsData from '~~/data/cards.buildings.json'
+import type { GameSnapshot } from '~~/types/game'
 import type { PlayerProfile } from '~~/types/player'
 
 function player(playerId: string): PlayerProfile {
@@ -8,6 +10,17 @@ function player(playerId: string): PlayerProfile {
     username: `player-${playerId}`,
     avatar: null
   }
+}
+
+const expansionCardIds = new Set(
+  buildingsData.cards.filter(card => card.tags.includes('expansion')).map(card => card.id)
+)
+
+function allCards(snapshot: GameSnapshot): string[] {
+  return [
+    ...snapshot.deckState,
+    ...snapshot.players.flatMap(gamePlayer => [...gamePlayer.hand, ...gamePlayer.buildings])
+  ]
 }
 
 const players = [player('p1'), player('p2'), player('p3'), player('p4')]
@@ -49,7 +62,35 @@ describe('useGameEngine.createGame', () => {
   it('removes starting buildings and dealt cards from the deck', () => {
     const snapshot = useGameEngine().createGame('seed', players)
 
-    expect(snapshot.deckState).toHaveLength(120)
+    expect(snapshot.deckState).toHaveLength(90)
     expect(snapshot.players.flatMap(gamePlayer => gamePlayer.hand)).toHaveLength(16)
+  })
+})
+
+describe('expansion switch', () => {
+  afterEach(() => {
+    vi.doUnmock('~~/data/rules.config.json')
+    vi.resetModules()
+  })
+
+  it('deals only the 110 base game cards while the expansion is off', () => {
+    const cards = allCards(useGameEngine().createGame('seed', players))
+
+    expect(cards).toHaveLength(110)
+    expect(cards.filter(cardId => expansionCardIds.has(cardId))).toEqual([])
+  })
+
+  it('adds the 30 expansion cards when the expansion is on', async () => {
+    vi.resetModules()
+    vi.doMock('~~/data/rules.config.json', async (importOriginal) => {
+      const original = await importOriginal<{ default: Record<string, unknown> }>()
+      return { default: { ...original.default, expansionEnabled: true } }
+    })
+    const { useGameEngine: useExpansionEngine } = await import('~~/app/composables/useGameEngine')
+
+    const cards = allCards(useExpansionEngine().createGame('seed', players))
+
+    expect(cards).toHaveLength(140)
+    expect(cards.filter(cardId => expansionCardIds.has(cardId))).toHaveLength(30)
   })
 })
