@@ -13,6 +13,8 @@ export interface ChatMessage {
 export interface ServerError {
   code: string
   message: string
+  /** The room a ROOM_ACCESS_DENIED error is about. */
+  roomId?: string
 }
 
 /**

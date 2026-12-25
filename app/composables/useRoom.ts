@@ -66,6 +66,18 @@ export function nextCurrentRoom(current: Room | null, incoming: Room, isEntering
   return current
 }
 
+/**
+ * Whether an error means the player no longer has a seat in the open room, e.g. they were
+ * kicked while offline and never heard the notice.
+ *
+ * @param current The room currently open, if any.
+ * @param error The error the server sent.
+ * @returns True only when access to that same room was denied.
+ */
+export function hasLostSeat(current: Room | null, error: ServerError): boolean {
+  return error.code === 'ROOM_ACCESS_DENIED' && current !== null && current.roomId === error.roomId
+}
+
 export function joinCurrentSocketRoom(socket: RoomSocketClient, room: Room | null): void {
   if (room) {
     joinSocketRoom(socket, room.roomId)
@@ -164,6 +176,9 @@ export function useRoom(): UseRoomReturn {
 
       $gameSocket.on('server:error', (error) => {
         socketErrors.value = [...socketErrors.value, error]
+        if (hasLostSeat(currentRoom.value, error)) {
+          currentRoom.value = null
+        }
       })
 
       $gameSocket.on('connect', () => {

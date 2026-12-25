@@ -4,6 +4,7 @@ import type { Room } from '~~/types/room'
 export type RoomSocketEvent =
   | { type: 'room_updated'; room: Room }
   | { type: 'player_kicked'; room: Room; playerId: string }
+  | { type: 'player_left'; roomId: string; playerId: string }
   | { type: 'room_closed'; roomId: string }
   | { type: 'chat_message'; roomId: string; message: ChatMessage }
 
@@ -28,6 +29,10 @@ export function emitRoomUpdated(room: Room): void {
 
 export function emitPlayerKicked(room: Room, playerId: string): void {
   emitRoomSocketEvent({ type: 'player_kicked', room, playerId })
+}
+
+export function emitPlayerLeft(roomId: string, playerId: string): void {
+  emitRoomSocketEvent({ type: 'player_left', roomId, playerId })
 }
 
 export function emitRoomClosed(roomId: string): void {

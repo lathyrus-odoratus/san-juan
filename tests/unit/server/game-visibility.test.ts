@@ -195,7 +195,7 @@ describe('game state broadcast', () => {
     gameServer.close()
   })
 
-  async function join(playerId: string | null, roomId: string): Promise<TestSocket> {
+  function connectAs(playerId: string | null): TestSocket {
     const { port } = httpServer.address() as AddressInfo
     const socket: TestSocket = connect(`http://127.0.0.1:${port}/game`, {
       forceNew: true,
@@ -203,6 +203,18 @@ describe('game state broadcast', () => {
       extraHeaders: playerId ? { 'x-test-player': playerId } : {}
     })
     sockets.push(socket)
+    return socket
+  }
+
+  /** Ask for a room the player may not enter, and wait for the refusal. */
+  function askToJoin(socket: TestSocket, roomId: string): Promise<unknown> {
+    const refused = new Promise(resolve => socket.once('server:error', resolve))
+    socket.emit('client:join_room', { roomId })
+    return refused
+  }
+
+  async function join(playerId: string, roomId: string): Promise<TestSocket> {
+    const socket = connectAs(playerId)
     const joined = new Promise(resolve => socket.once('server:room_joined', resolve))
     socket.emit('client:join_room', { roomId })
     await joined
@@ -236,21 +248,34 @@ describe('game state broadcast', () => {
     expect(second).toEqual(first)
   })
 
-  it('sends no game state to sockets in the room that are not playing', async () => {
+  it('sends nothing about the game to connections that are not playing', async () => {
     const { gameId, roomId } = startGame()
     const host = await join('host', roomId)
-    const others = [await join('outsider', roomId), await join(null, roomId)]
-    const onState = vi.fn()
-    // The public prompt goes out after the state, so its arrival means no state is still coming.
-    const prompted = Promise.all(others.map((socket) => {
-      socket.on('server:game_state_updated', onState)
-      return new Promise(resolve => socket.once('server:action_prompt', resolve))
-    }))
+    const others = [connectAs('outsider'), connectAs(null)]
+    await Promise.all(others.map(socket => askToJoin(socket, roomId)))
+    const onEvent = vi.fn()
+    others.forEach(socket => socket.on('server:game_state_updated', onEvent).on('server:action_prompt', onEvent))
 
+    const received = nextState(host)
     host.emit('client:select_role', { gameId, role: 'Builder' })
-    await prompted
+    await received
+    // Events keep their order, so a second refusal means nothing sent earlier is still coming.
+    await Promise.all(others.map(socket => askToJoin(socket, roomId)))
 
-    expect(onState).not.toHaveBeenCalled()
+    expect(onEvent).not.toHaveBeenCalled()
+  })
+
+  it('reaches a seated player who is connected but has not joined the room channel yet', async () => {
+    const { gameId, roomId } = startGame()
+    const host = await join('host', roomId)
+    const guest = connectAs('p1')
+    // Any answer from the server means the connection knows who the player is.
+    await askToJoin(guest, 'missing-room')
+
+    const received = nextState(guest)
+    host.emit('client:select_role', { gameId, role: 'Builder' })
+
+    expect((await received).turnState.selectedRole).toBe('Builder')
   })
 })
 

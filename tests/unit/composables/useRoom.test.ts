@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { joinCurrentSocketRoom, joinSocketRoom, nextCurrentRoom, resetRoomState, upsertPublicRoom, type RoomSocketClient } from '~~/app/composables/useRoom'
+import { hasLostSeat, joinCurrentSocketRoom, joinSocketRoom, nextCurrentRoom, resetRoomState, upsertPublicRoom, type RoomSocketClient } from '~~/app/composables/useRoom'
 import type { Room } from '~~/types/room'
 
 function room(roomId = 'room-1'): Room {
@@ -121,5 +121,19 @@ describe('upsertPublicRoom', () => {
     const privateRoom: Room = { ...room('secret'), visibility: 'private' }
 
     expect(upsertPublicRoom([room('room-1')], privateRoom)).toEqual([room('room-1')])
+  })
+})
+
+describe('hasLostSeat', () => {
+  it('is true when the server denies access to the open room', () => {
+    expect(hasLostSeat(room('room-1'), { code: 'ROOM_ACCESS_DENIED', message: 'denied', roomId: 'room-1' })).toBe(true)
+  })
+
+  it('is false when a late error is about a room left behind', () => {
+    expect(hasLostSeat(room('room-2'), { code: 'ROOM_ACCESS_DENIED', message: 'denied', roomId: 'room-1' })).toBe(false)
+  })
+
+  it('is false for other errors in the open room', () => {
+    expect(hasLostSeat(room('room-1'), { code: 'EMPTY_MESSAGE', message: 'empty', roomId: 'room-1' })).toBe(false)
   })
 })

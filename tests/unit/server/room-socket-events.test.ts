@@ -3,6 +3,7 @@ import type { Room } from '~~/types/room'
 import {
   emitChatMessage,
   emitPlayerKicked,
+  emitPlayerLeft,
   emitRoomClosed,
   emitRoomUpdated,
   onRoomSocketEvent
@@ -31,6 +32,7 @@ describe('roomSocketEvents', () => {
 
     emitRoomUpdated(room())
     emitPlayerKicked(room(), 'player-1')
+    emitPlayerLeft('room-1', 'player-1')
     emitRoomClosed('room-1')
     emitChatMessage('room-1', {
       playerId: 'player-1',
@@ -45,6 +47,7 @@ describe('roomSocketEvents', () => {
     expect(events).toEqual([
       'room_updated',
       'player_kicked',
+      'player_left',
       'room_closed',
       'chat_message'
     ])

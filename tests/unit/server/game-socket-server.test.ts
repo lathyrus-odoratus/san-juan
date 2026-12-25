@@ -19,16 +19,17 @@ describe('gameSocketServer room events', () => {
   })
 
   it('resolves client room join into server:room_joined payload', () => {
-    const room = createRoomForPlayer(player('host'), { visibility: 'public' })
+    const host = player('host')
+    const room = createRoomForPlayer(host, { visibility: 'public' })
 
-    expect(resolveJoinRoom(room.roomId)).toEqual({
+    expect(resolveJoinRoom(host, room.roomId)).toEqual({
       type: 'room_joined',
       room
     })
   })
 
   it('resolves missing room join into ROOM_NOT_FOUND error', () => {
-    expect(resolveJoinRoom('missing-room')).toEqual({
+    expect(resolveJoinRoom(player('host'), 'missing-room')).toEqual({
       type: 'error',
       error: {
         code: 'ROOM_NOT_FOUND',
@@ -71,7 +72,8 @@ describe('gameSocketServer room events', () => {
       type: 'error',
       error: {
         code: 'ROOM_ACCESS_DENIED',
-        message: 'Only players seated in the room can chat.'
+        message: 'Only players seated in the room can do this.',
+        roomId: room.roomId
       }
     })
   })

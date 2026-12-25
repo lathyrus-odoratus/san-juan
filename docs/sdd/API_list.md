@@ -78,6 +78,8 @@
 
 | 事件名稱 | 說明 |
 |----------|------|
+| `client:join_room` | 訂閱房間的即時更新、聊天與對局廣播；僅限房間成員。未登入回 `AUTH_ERROR`，不在房間內回 `ROOM_ACCESS_DENIED`，房間不存在或已關閉回 `ROOM_NOT_FOUND` |
+| `client:leave_room` | 取消這條連線的訂閱，不影響座位 |
 | `client:select_role` | 選擇職業 |
 | `client:build` | 建築師：選擇要建的建築（或跳過）|
 | `client:pay_for_build` | 建築師：選擇用於支付的手牌 |
@@ -96,7 +98,7 @@
 |----------|------|------|
 | `server:room_joined` | 私訊 | 新加入者收到房間完整當前狀態 |
 | `server:room_updated` | 廣播 | 房間資訊變動（玩家加入/離開/準備）|
-| `server:player_kicked` | 廣播 | 有玩家被踢出 |
+| `server:player_kicked` | 廣播 | 有玩家被踢出；被踢出的玩家收到後，所有連線停止接收該房間的廣播 |
 | `server:room_closed` | 廣播 | 房間關閉（房主離開）|
 | `server:chat_message` | 廣播 | 收到聊天訊息 |
 
@@ -125,7 +127,7 @@
 |----------|------|------|
 | `server:player_disconnected` | 廣播 | 玩家斷線通知 |
 | `server:player_reconnected` | 廣播 | 玩家重連通知 |
-| `server:error` | 私訊 | 行動錯誤回應 |
+| `server:error` | 私訊 | 行動錯誤回應；`ROOM_ACCESS_DENIED` 會附上 `roomId`，若為目前開啟的房間，前端會離開房間頁回到大廳 |
 
 ---
 
