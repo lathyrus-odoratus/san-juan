@@ -1,51 +1,14 @@
 # San Juan Online 待辦
 
-更新日期：2026-12-25。後續待辦集中維護在本頁。歷史紀錄與完成日期的依據見下方來源。
+更新日期：2026-12-25。可動工的待辦都在 [GitHub Issues](https://github.com/lathyrus-odoratus/san-juan/issues)，本頁只保留待釐清事項與完成紀錄。歷史紀錄與完成日期的依據見下方來源。
 
-## 高優先
+- [`ready-for-agent`](https://github.com/lathyrus-odoratus/san-juan/issues?q=is%3Aopen+label%3Aready-for-agent)：可以開始實作的票，先看 blocked by 是否都已完成。
+- [`ready-for-human`](https://github.com/lathyrus-odoratus/san-juan/issues?q=is%3Aopen+label%3Aready-for-human)：需要人工驗收或確認的票。
 
-- [ ] **整理首頁與大廳的分工及導覽**。釐清首頁入口與大廳房間管理的定位，補上輸入房間碼的加入入口，確認對局中誤點品牌連結的行為。見 [#29](https://github.com/lathyrus-odoratus/san-juan/issues/29)。
-- [ ] **讓遊戲頁填滿視窗**。處理共用 header 和外層容器造成的多餘高度，驗證手機版是否符合單欄直向規格。
-- [ ] **在 `sj.miao-bao.cc` 用四個 Discord 帳號驗收完整一局**。
-  - 四人進入同一局，各自坐在下方。選職業與行動同步到其他玩家，遊戲指引顯示紀錄。
-  - 驗證 Builder 少付 1、Producer 可產 2、Trader 顯示價格牌、Councillor 5 選 1、Prospector 直接抽 1。
-  - 驗證只有輪到自己才開啟操作彈窗，隱藏後可重新開啟。中途刷新能恢復對局。
-  - 驗證有人蓋滿 12 棟時於建築階段結束後結算。測試期間避免重新部署清除牌局。
-- [ ] **補做仍無驗收紀錄的 API 與等待室流程**。確認登入後建立或加入房間時連上 `/game` namespace，收到 `server:room_joined` 並更新房間狀態。確認 API foundation 與等待室 UI 的使用者驗收是否已完成。
-
-## 中優先
-
-- [ ] **房間列表自動更新**。評估輪詢 `GET /api/rooms` 或以 Socket.io 推送。
-- [ ] **補上建立房間的伺服器端防重複規則**。確認是否拒絕已主持 `waiting` 房間的玩家再建立一間。連點防護的前端部分已完成。
-- [ ] **新增「立即結束遊戲」**。按鈕先要求確認，透過遊戲 action 和 Socket 事件按當前盤面計分，讓全房玩家看見結果。原提案先開放房內所有人，後續確認是否限房主。
-- [ ] **統一中文術語並支援中英文切換**。先確定以詞彙表或二版規則書為準，再核對職業、建築、桌面與 Modal 用語。語言偏好存 LocalStorage，評估是否需要 i18n 套件。
-- [ ] **全站框線可切換且預設關閉**。將控制項放在共用設定入口，偏好存 LocalStorage。
-- [ ] **升級 `nuxt` 4.7.1 與 `vue` 3.5.48，修補已知漏洞**。
-  - 升級前先向 Parsons 確認 `6128ef0` 將 `vue` 鎖在 3.5.39 的原因。`nuxt` 4.7.1 需要 `vue` 3.5.46 以上，`package.json` 的 `overrides` 要一起調整。
-  - `vue-router` 需升到 5.5.3 以上。`nuxt` 4.7.1 需要 Node 22.22.3 以上，`.nvmrc` 目前為 22.16.0，也要更新。
-  - 不要用 `npm audit fix --force`，它會將 `@nuxt/ui` 降版。
-- [ ] **處理開發與建置工具的 critical 漏洞**。2026-12-25 `npm audit` 列出 6 個：`vite`、`simple-git`、`@simple-git/argv-parser`、`cross-spawn`、`shell-quote`、`seroval`，都不在部署的 server 產物內。`vite` 升級前，不要用 `npm run dev -- --host` 將 dev server 開放給區網。
-- [ ] **更新 Node.js 至已選定的 Node 26**。同步調整 `.nvmrc`、Dockerfile、CI，確認 npm pin 是否仍需要。
-- [ ] **同步文件與實作**。SDD 補上 server-authoritative 與部署後的狀態行為，API 清單反映合併後的 `client:build` 和 `client:discard`，遊戲流程計畫補登 #18 完成項目及現行刷新恢復方式。
-- [ ] **限制房間 Socket 訂閱及廣播內容**。加入訂閱時驗證房間成員資格，依收件人裁切手牌、牌堆等私人資訊，讓合法操作只看到所需的牌。
-- [ ] **補齊 E2E**。Discord 登入到大廳、建立／加入／開始遊戲、完整一輪 smoke test、首次導覽。檢查 UI 分支相關 E2E 結果或補記無法執行的原因。
-- [ ] **確認 NAS registry 連線與部署狀態**。請 Parsons 核對 `registry.parsons125.in` 與 NAS 測試站版本。登入 NAS registry 持續逾時，CI 的 `nas-deploy` job 已先註解掉，確認連線後再取消註解。
-
-## 低優先
-
-- [ ] **分享房間給好友**。等待室提供複製邀請連結，未登入的收件人登入後接續加入。
-- [ ] **補遊戲中聊天、首次導覽及重連介面**。確認遊戲內聊天、七步驟導覽（可跳過、可從設定重開）、斷線遮罩與手動重連／返回大廳入口。
-- [ ] **補桌面呈現與遊戲互動**。核對手牌扇形、選取／出牌／輪到自己的動畫，以及卡圖、桌面、頭像、音效與音樂。
-- [ ] **補城市建築特殊效果**。原清單列有 Smithy、Quarry、Library、Chapel、Market Stand 等，逐項對照引擎及規則後補齊。
-- [ ] **確認擴充新增的四張生產建築種類並加入資料與測試**。另對照實體牌確認五張價格牌數值。
-- [ ] **補 Socket.io plugin 掛載的自動化測試**，並核對 OAuth callback 測試是否涵蓋規範要求的 Nuxt 整合情境。
-- [ ] **開發用四座位切換模式**。單個瀏覽器可在 `npm run dev` 切換座位。
-- [ ] **回顧早期靜態版面草稿是否仍有必要**。早期 5/15 紀錄把 `app/app.vue` 的粗略骨架標為延後，後續已建各頁與 layout。
-- [ ] **補登等待室改版的驗收與 Git 交付紀錄**。確認歷史分支的 UI 驗收、啟動方式與驗收重點，以及是否已提供 commit message 與 MR 描述。
+建議順序：對局基礎（[#31](https://github.com/lathyrus-odoratus/san-juan/issues/31)–[#36](https://github.com/lathyrus-odoratus/san-juan/issues/36)）→ 四帳號驗收（[#37](https://github.com/lathyrus-odoratus/san-juan/issues/37)）→ 建築效果（[#38](https://github.com/lathyrus-odoratus/san-juan/issues/38)–[#45](https://github.com/lathyrus-odoratus/san-juan/issues/45)）→ 其餘（[#46](https://github.com/lathyrus-odoratus/san-juan/issues/46)–[#62](https://github.com/lathyrus-odoratus/san-juan/issues/62)）。
 
 ## 待釐清
 
-- [ ] **同輪重複選職業的回報**。確認是同一輪還是隔輪，記錄操作路徑後重現。
 - [ ] **旁觀者模式**。決定加入方式、人數上限及可見資料。
 - [ ] **重新部署是否保留進行中的牌局**。評估等待牌局結束、檔案或資料庫方案，並確認舊計畫中的本機身份／房間 session 保存需求是否仍適用。
 - [ ] **是否放寬為 2–4 人**。目前規則固定四人。
@@ -53,6 +16,8 @@
 - [ ] **是否啟用 `dev` 分支保護**。與直接在 `dev` 提交的既有規範一起評估。
 - [ ] **Discord callback 是否保留 `console.error`**。
 - [ ] **會議時間定 9:00 或 10:00**。
+- [ ] **卡圖、頭像、音效與音樂**。先確認素材來源與授權。
+- [ ] **擴充牌**。目前不放入牌堆（[#31](https://github.com/lathyrus-odoratus/san-juan/issues/31)）。決定是否補齊擴充建築效果，並確認擴充新增的四張生產建築種類。
 
 ## 已完成
 
@@ -60,6 +25,8 @@
 
 | 日期 | 已完成事項 | 依據 |
 | --- | --- | --- |
+| 2026-12-25 | 待辦整理成 32 張票。同時結案三項：「同輪重複選職業」因引擎已阻擋同一回合重複選擇，有重現步驟再另開；「回顧早期靜態版面草稿」已被後來的頁面取代；「補登等待室交付紀錄」的驗收併入 [#37](https://github.com/lathyrus-odoratus/san-juan/issues/37)。另決定一個人可以主持多個房間，不加伺服器端限制。 | [#31](https://github.com/lathyrus-odoratus/san-juan/issues/31)–[#62](https://github.com/lathyrus-odoratus/san-juan/issues/62) |
+| 2026-12-25 | 確認終局時機：有人達到 12 棟後，該次建造階段結束就計分。修正詞彙表、遊戲流程與卡牌文件。 | `a79f935` |
 | 2026-12-25 | 修補 Socket 連線的 DoS 漏洞：`engine.io` 升級到 6.6.13，並一起升級 `ws`（8.23.4）、`engine.io-client`（6.6.9）、`socket.io-adapter`（2.5.9）。 | `40ca656`、[CI run 51799391643](https://github.com/lathyrus-odoratus/san-juan/actions/runs/51799391643) |
 | 2026-12-25 | 清掉 CI 的 7 個 annotation 警告：`checkout`、`setup-node`、`upload-artifact` 升級到 v7（Node 24 runtime），修正遊戲頁 4 個 ESLint 換行警告。 | `72a879b`、[CI run 51794284486](https://github.com/lathyrus-odoratus/san-juan/actions/runs/51794284486) |
 | 2026-12-18 | 既有玩家可從大廳回到房間或對局：公開列表對自己的對局顯示「返回遊戲」，未加入者不顯示加入入口；大廳「我的房間」列出自己所在的房間，含私人房間。重新部署後房間不保留，見待釐清。 | `b4d89c3`、`1945bbc`（#25） |
@@ -74,20 +41,20 @@
 | 2026-10-24 | 文件變更略過 CI。 | `8aad8ad`（#21） |
 | 2026-10-23 | server-authoritative 牌局、五職業 Socket 行動、依登入玩家定位座位、行動彈窗重開、中文事件紀錄、刷新及重連取回狀態、終局排名。 | `a637b3b`（#18） |
 | 2026-10-23 | 修正 E2E hydration 時序，拆開 GHCR 與 NAS 部署工作。 | `9417f61`（#19）、`78fe212`（#20） |
-| 截至 2026-10-23 | Dokploy 測試站及 Discord OAuth redirect 已設定。 | [10/23 紀錄](10-23-todo.md#本次已完成) |
+| 截至 2026-10-23 | Dokploy 測試站及 Discord OAuth redirect 已設定。 | [10/23 紀錄](archive/10-23-todo.md#本次已完成) |
 | 2026-09-05 | 五職業行動與回合結束流程、手牌上限棄牌、終局計分、結果 API、LocalStorage 工具與 migration／備份／分頁同步，以及當時的持久化 E2E。現行牌局刷新以 server 為準。 | `8939fbe`（#17）、`d3af3c4` |
 | 2026-09-04 | 房間狀態即時同步修正、引擎初始化、確定性洗牌、四人開局、職業選擇、四人桌面與操作彈窗。初版離開遊戲確認流程亦在此階段完成。 | `be0a753`（#13）、`09f7922`（#14）、`4b32d03`（#15）、`27f5d72`（#16） |
 | 2026-08-28 | 修正 Socket.io 開發環境掛載與 Discord Client Secret 驗證流程，設定 Node 22 本機版本。 | `419b841`、`26fb294` |
-| 2026-08-21 | 四格房間等待室、房主標示、準備／開始／踢出／離開流程、聊天室與 Discord 身分還原。 | `c99b827`、[8/21 紀錄](8-21-todo.md) |
+| 2026-08-21 | 四格房間等待室、房主標示、準備／開始／踢出／離開流程、聊天室與 Discord 身分還原。 | `c99b827`、[8/21 紀錄](archive/8-21-todo.md) |
 | 2026-08-14 | 大廳串接公開房間列表與房間頁基礎流程。 | `1afe470`（#12） |
-| 2026-07-17 | 房間 REST API、房間 Socket 事件、遊戲 state／result／log API 與基礎測試。 | `20ed07e`（#8）、[7/10 紀錄](07-10-todo.md) |
+| 2026-07-17 | 房間 REST API、房間 Socket 事件、遊戲 state／result／log API 與基礎測試。 | `20ed07e`（#8）、[7/10 紀錄](archive/07-10-todo.md) |
 | 2026-07-04 | Discord 登入／callback／登出／使用者資料 API、`useAuth` 與 callback mock 測試。 | `3975771`（#6）、`be16b87` |
 | 2026-07-03 | 五張 cost-6 建築的基本 VP 改為 0，另由終局規則計分。 | `35ee05f`（#4） |
 | 2026-06-26 | Nuxt 頁面及 layout 骨架、composables、核心型別、`.env.example`、遊戲 JSON 與欄位驗證測試。 | `f81f207`（#2）、`d374b67`（#3） |
-| 截至 2026-06-26 | AGENTS.md、README 開發流程與 SDD／線稿／詞彙表／API 文件的早期規格整理。 | `4f9cb94`、[整體任務清單](overall-task-list.md) |
-| 截至 2026-06-13 | 21 項早期架構與 UI 決策、補充線稿與規則文件已有紀錄。個別決策日未載明。 | `dc05858`、[決策紀錄](done/pending-decisions.md) |
+| 截至 2026-06-26 | AGENTS.md、README 開發流程與 SDD／線稿／詞彙表／API 文件的早期規格整理。 | `4f9cb94`、[整體任務清單](archive/overall-task-list.md) |
+| 截至 2026-06-13 | 21 項早期架構與 UI 決策、補充線稿與規則文件已有紀錄。個別決策日未載明。 | `dc05858`、[決策紀錄](archive/pending-decisions.md) |
 | 2026-06-12 | 整理卡片列表與勝負判定規則。 | `4b95dff`、`5ced4d1` |
 
 ## 來源
 
-[5/15](done/5-15-todo.md) · [6/26](06-26-todo.md) · [7/03](07-03-todo.md) · [7/10](07-10-todo.md) · [8/21](8-21-todo.md) · [10/23](10-23-todo.md) · [12/05](12-05-todo.md) · [整體任務清單](overall-task-list.md) · [遊戲流程實作計畫](game-flow-implementation-plan.md)
+[5/15](archive/5-15-todo.md) · [6/26](archive/06-26-todo.md) · [7/03](archive/07-03-todo.md) · [7/10](archive/07-10-todo.md) · [8/21](archive/8-21-todo.md) · [10/23](archive/10-23-todo.md) · [12/05](archive/12-05-todo.md) · [整體任務清單](archive/overall-task-list.md) · [遊戲流程實作計畫](archive/game-flow-implementation-plan.md)

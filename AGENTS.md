@@ -398,3 +398,17 @@ tests/
 - Merge Request（MR）的標題與描述使用繁體中文
 - 程式碼中的變數名稱與註解使用英文
 - 遊戲領域術語依詞彙表（`docs/sdd/ Glossary.md`）使用英文命名（例如 `Governor`、`Prospector`）
+
+## Agent skills
+
+### Issue tracker
+
+Issue 與規格放在 GitHub Issues，使用 `gh` CLI 操作。見 `docs/agents/issue-tracker.md`。
+
+### Triage labels
+
+使用五個預設的 triage 標籤。見 `docs/agents/triage-labels.md`。
+
+### Domain docs
+
+Single-context，詞彙表為 `docs/sdd/ Glossary.md`。見 `docs/agents/domain.md`。
