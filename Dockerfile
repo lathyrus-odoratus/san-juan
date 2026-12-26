@@ -1,5 +1,5 @@
 # ---- Build Stage ----
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 LABEL project=san-juan
 WORKDIR /app
 
@@ -10,7 +10,7 @@ COPY . .
 RUN npm run build
 
 # ---- Production Stage ----
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 
 WORKDIR /app
 

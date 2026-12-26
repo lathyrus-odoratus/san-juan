@@ -45,5 +45,5 @@
 
 ## 提醒
 
-- 本機請先切到 Node 22.23.4（`nvm use`），再執行 `npm ci`。舊版 Node 會出現不支援的警告。
+- 本機請先切到 Node 26.15.1（`nvm use`，版本寫在 `.nvmrc`），再執行 `npm ci`。Node 26 內建 npm 11，不用另外安裝 npm。
 - 不要執行 `npm install`，在 macOS 上會移除 lockfile 的跨平台依賴並弄壞 CI。
