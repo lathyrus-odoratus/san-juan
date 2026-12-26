@@ -242,7 +242,7 @@ export function useRoom(): UseRoomReturn {
   }
 
   async function joinRoom(roomCode: string): Promise<Room> {
-    const room = await requestFetch<Room>(`/api/rooms/${roomCode}/join`, { method: 'POST' })
+    const room = await requestFetch<Room>(`/api/rooms/${encodeURIComponent(roomCode)}/join`, { method: 'POST' })
     upsertRoom(room, true)
     connectSocketRoom(room.roomId)
     return room

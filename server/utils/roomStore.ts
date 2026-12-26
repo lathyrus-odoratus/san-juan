@@ -1,5 +1,6 @@
 import type { PlayerProfile } from '~~/types/player'
 import type { CreateRoomRequest, ReadyRoomRequest, Room, RoomPlayer, RoomStatus, RoomVisibility } from '~~/types/room'
+import { normalizeRoomCode } from '~~/app/utils/roomCode'
 
 const MAX_ROOM_PLAYERS = 4
 const ROOM_CODE_LENGTH = 6
@@ -53,8 +54,9 @@ function cloneRoom(room: Room): Room {
 }
 
 function findRoom(roomIdOrCode: string): Room | null {
+  const roomCode = normalizeRoomCode(roomIdOrCode)
   return rooms.get(roomIdOrCode)
-    ?? [...rooms.values()].find(room => room.roomCode === roomIdOrCode)
+    ?? [...rooms.values()].find(room => room.roomCode === roomCode)
     ?? null
 }
 
@@ -136,12 +138,13 @@ export function getRoom(roomIdOrCode: string): Room {
 export function joinRoom(roomIdOrCode: string, player: PlayerProfile): Room {
   const room = requireRoom(roomIdOrCode)
 
-  if (room.status !== 'waiting') {
-    throw createError({ statusCode: 409, statusMessage: 'ROOM_NOT_JOINABLE' })
-  }
-
+  // A seated player gets the room back, game started or not, so the lobby can send them to it.
   if (room.players.some(roomPlayer => roomPlayer.playerId === player.playerId)) {
     return cloneRoom(room)
+  }
+
+  if (room.status !== 'waiting') {
+    throw createError({ statusCode: 409, statusMessage: 'ROOM_NOT_JOINABLE' })
   }
 
   if (room.players.length >= MAX_ROOM_PLAYERS) {

@@ -49,7 +49,7 @@
 | GET | `/api/rooms/mine` | 列出自己所在、可以回去的房間（含私人房間；排除已關閉及對局已結束者），供大廳「我的房間」使用 |
 | POST | `/api/rooms` | 建立房間 |
 | GET | `/api/rooms/:roomId` | 查詢房間詳細資料 |
-| POST | `/api/rooms/:roomId/join` | 加入房間 |
+| POST | `/api/rooms/:roomId/join` | 加入房間；`:roomId` 也可以填房間碼，忽略前後空白與大小寫。已在房間內的玩家直接拿到房間（開局後也是）。房間不存在回 `404 ROOM_NOT_FOUND`，已滿回 `409 ROOM_FULL`，已開局回 `409 ROOM_NOT_JOINABLE` |
 | POST | `/api/rooms/:roomId/leave` | 離開房間，放棄座位；房主離開會關閉房間。不在房間內回 `403 NOT_IN_ROOM`，開局後（`playing`，含對局已結束）回 `409 ROOM_SEATS_LOCKED`，座位保留 |
 | PUT | `/api/rooms/:roomId/ready` | 切換準備狀態 |
 | POST | `/api/rooms/:roomId/kick/:playerId` | 踢出玩家（房主限定）；非房主回 `403 HOST_ONLY`，開局後（`playing`，含對局已結束）回 `409 ROOM_SEATS_LOCKED` |

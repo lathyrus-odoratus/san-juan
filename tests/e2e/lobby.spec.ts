@@ -129,3 +129,46 @@ test('a long nickname stays inside its slot in the waiting room', async ({ brows
     expect(await slot.evaluate(element => element.scrollWidth <= element.clientWidth), `slot at ${width}px`).toBe(true)
   }
 })
+
+test('a player joins a private room by typing its code in the lobby (#46)', async ({ browser }) => {
+  const host = await signedInContext(browser, '房主庚')
+  const room = await (await host.request.post('/api/rooms', { data: { visibility: 'private' } })).json() as Room
+  const page = await (await signedInContext(browser, '訪客辛')).newPage()
+  await page.goto('/lobby')
+  await waitForHydration(page)
+
+  await page.getByPlaceholder('輸入房間碼').fill(`  ${room.roomCode.toLowerCase()} `)
+  await page.getByRole('button', { name: '用房間碼加入' }).click()
+
+  await expect(page).toHaveURL(new RegExp(`/room/${room.roomId}$`))
+  await expect(page.getByText('房間碼：')).toContainText(room.roomCode)
+})
+
+test('the lobby explains why a room code cannot be joined (#46)', async ({ page }) => {
+  await page.goto('/login')
+  await waitForHydration(page)
+  await page.getByPlaceholder('輸入暱稱').fill('訪客壬')
+  await page.getByRole('button', { name: '以暱稱遊玩' }).click()
+  await expect(page).toHaveURL(/\/lobby$/)
+
+  // Room codes never contain 0, 1, I or O, so this one cannot exist.
+  await page.getByPlaceholder('輸入房間碼').fill('OOOOOO')
+  await page.getByRole('button', { name: '用房間碼加入' }).click()
+
+  await expect(page.getByText('找不到這個房間碼的房間')).toBeVisible()
+  await expect(page).toHaveURL(/\/lobby$/)
+})
+
+test('the lobby lists a public room created after it opened, without a reload (#47)', async ({ browser, page }) => {
+  await page.goto('/login')
+  await waitForHydration(page)
+  await page.getByPlaceholder('輸入暱稱').fill('訪客癸')
+  await page.getByRole('button', { name: '以暱稱遊玩' }).click()
+  await expect(page).toHaveURL(/\/lobby$/)
+
+  const host = await signedInContext(browser, '房主子')
+  const room = await (await host.request.post('/api/rooms', { data: { visibility: 'public' } })).json() as Room
+
+  const publicRow = page.locator('h2:has-text("公開房間列表") + ul > li', { hasText: room.roomCode })
+  await expect(publicRow).toBeVisible({ timeout: 8000 })
+})
