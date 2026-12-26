@@ -5,7 +5,7 @@
 - [`ready-for-agent`](https://github.com/lathyrus-odoratus/san-juan/issues?q=is%3Aopen+label%3Aready-for-agent)：可以開始實作的票，先看 blocked by 是否都已完成。
 - [`ready-for-human`](https://github.com/lathyrus-odoratus/san-juan/issues?q=is%3Aopen+label%3Aready-for-human)：需要人工驗收或確認的票。
 
-- [issue 地圖](issue-map.html)：依賴關係圖、優先順序，以及哪些可以平行開發。GitHub 不會直接顯示 HTML，請 clone 後用瀏覽器開啟；頁面會自動向 GitHub 更新完成狀態。
+- [issue 地圖](issue-map.html)：依賴關係圖、優先順序，以及哪些可以平行開發。線上版在測試站的 <https://sj.miao-bao.cc/issue-map.html>，也可以 clone 後用瀏覽器開啟。頁面會自動向 GitHub 更新完成狀態；只改這個檔案不會部署，測試站下次部署程式碼時才換上新版。
 - [下次 todo（2027-01-01）](1-01-todo.md)
 
 建議順序：四帳號驗收（[#37](https://github.com/lathyrus-odoratus/san-juan/issues/37)，前置已完成；[#36](https://github.com/lathyrus-odoratus/san-juan/issues/36) 可同時做）→ 離線與收場（[#69](https://github.com/lathyrus-odoratus/san-juan/issues/69) → [#49](https://github.com/lathyrus-odoratus/san-juan/issues/49)、[#71](https://github.com/lathyrus-odoratus/san-juan/issues/71) → [#70](https://github.com/lathyrus-odoratus/san-juan/issues/70)），同時進行建築效果（[#38](https://github.com/lathyrus-odoratus/san-juan/issues/38)–[#45](https://github.com/lathyrus-odoratus/san-juan/issues/45)，先完成 [#51](https://github.com/lathyrus-odoratus/san-juan/issues/51)）→ 其餘。完整排法見 issue 地圖。
