@@ -46,6 +46,7 @@ Software Design Document (SDD) v0.1
 ## 5. 功能需求（V0.1）
 ## 5.1 身份與登入
 - 兩種登入方式：Discord OAuth2，或輸入 1–20 個字元的暱稱。
+- Discord 登入會帶一組隨機的 OAuth `state`，同時存在只送往 callback 路徑的 httpOnly cookie（`sj_discord_oauth_state`，10 分鐘）。Callback 的 `state` 與 cookie 不符、沒有 cookie，或 token 交換失敗時，都不建立 session，導回 `/login?error=AUTH_ERROR`。每組 `state` 只能用一次。
 - 取得並保存最小身份資訊：`playerId`, `provider`, `username`, `avatar`。
   - Discord 玩家的 `playerId` 是 Discord 使用者 ID，每次登入都相同。
   - 暱稱玩家的 `playerId` 是第一次登入時由伺服器產生的 UUID。
