@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRoom } from '../composables/useRoom';
+import { useVisiblePolling } from '../composables/useVisiblePolling'
 import type { RoomVisibility } from '~~/types/room'
 import { getJoinRoomErrorMessage, getRoomEntryPath, normalizeRoomCode } from '~~/app/utils/roomCode'
 const { player } = useAuth()
@@ -10,6 +11,10 @@ const { rooms, myRooms, fetchRooms, fetchMyRooms, createRoom, joinRoom } = useRo
 await useAsyncData('lobby-rooms', () => fetchRooms())
 // 取得自己所在的房間（含私人房間），讓離開的玩家可以回去
 await useAsyncData('lobby-my-rooms', () => fetchMyRooms())
+
+// 每 5 秒更新列表；分頁在背景時暫停
+const LOBBY_REFRESH_INTERVAL_MS = 5000
+useVisiblePolling(() => Promise.allSettled([fetchRooms(), fetchMyRooms()]), LOBBY_REFRESH_INTERVAL_MS)
 
 //按鈕狀態
 const disabledButton = ref(false);

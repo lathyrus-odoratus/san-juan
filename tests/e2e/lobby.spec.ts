@@ -158,3 +158,17 @@ test('the lobby explains why a room code cannot be joined (#46)', async ({ page 
   await expect(page.getByText('找不到這個房間碼的房間')).toBeVisible()
   await expect(page).toHaveURL(/\/lobby$/)
 })
+
+test('the lobby lists a public room created after it opened, without a reload (#47)', async ({ browser, page }) => {
+  await page.goto('/login')
+  await waitForHydration(page)
+  await page.getByPlaceholder('輸入暱稱').fill('訪客癸')
+  await page.getByRole('button', { name: '以暱稱遊玩' }).click()
+  await expect(page).toHaveURL(/\/lobby$/)
+
+  const host = await signedInContext(browser, '房主子')
+  const room = await (await host.request.post('/api/rooms', { data: { visibility: 'public' } })).json() as Room
+
+  const publicRow = page.locator('h2:has-text("公開房間列表") + ul > li', { hasText: room.roomCode })
+  await expect(publicRow).toBeVisible({ timeout: 8000 })
+})
