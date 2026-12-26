@@ -72,6 +72,32 @@ describe('roomStore', () => {
     expect(() => joinRoom(room.roomId, player('p4'))).toThrow('ROOM_FULL')
   })
 
+  it('finds the room code with surrounding spaces or in lower case', () => {
+    const room = createRoomForPlayer(player('host'), { visibility: 'private' })
+
+    const joined = joinRoom(` ${room.roomCode.toLowerCase()} `, player('p1'))
+
+    expect(joined.roomId).toBe(room.roomId)
+    expect(joined.players.map(roomPlayer => roomPlayer.playerId)).toEqual(['host', 'p1'])
+  })
+
+  it('rejects an unknown room code', () => {
+    expect(() => joinRoom('ZZZZZZ', player('p1'))).toThrow('ROOM_NOT_FOUND')
+  })
+
+  it('returns the started room to a seated player and rejects everyone else', () => {
+    const host = player('host')
+    const room = createRoomForPlayer(host, { visibility: 'private' })
+    for (const playerId of ['p1', 'p2', 'p3']) {
+      joinRoom(room.roomId, player(playerId))
+      setPlayerReady(room.roomId, player(playerId), { isReady: true })
+    }
+    startRoom(room.roomId, host, 'game_1')
+
+    expect(joinRoom(room.roomCode, player('p2'))).toMatchObject({ roomId: room.roomId, status: 'playing', gameId: 'game_1' })
+    expect(() => joinRoom(room.roomCode, player('p4'))).toThrow('ROOM_NOT_JOINABLE')
+  })
+
   it('blocks host from starting before the room has four players', () => {
     const host = player('host')
     const room = createRoomForPlayer(host, { visibility: 'public' })

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRoom } from '../composables/useRoom';
 import type { RoomVisibility } from '~~/types/room'
+import { getJoinRoomErrorMessage, getRoomEntryPath, normalizeRoomCode } from '~~/app/utils/roomCode'
 const { player } = useAuth()
 
 const { rooms, myRooms, fetchRooms, fetchMyRooms, createRoom, joinRoom } = useRoom();
@@ -12,6 +13,8 @@ await useAsyncData('lobby-my-rooms', () => fetchMyRooms())
 
 //按鈕狀態
 const disabledButton = ref(false);
+const roomCodeInput = ref('')
+const joinError = ref('')
 
 async function handleCreateRoom(visibility:RoomVisibility) {
   try {
@@ -30,12 +33,24 @@ async function handleJoinRoom(code:string) {
   try {
     if(disabledButton.value) return;
     disabledButton.value = true;
+    joinError.value = ''
     const room = await joinRoom(code);
-    await navigateTo(`/room/${room.roomId}`)
+    await navigateTo(getRoomEntryPath(room))
   } catch (error) {
     console.error('加入房間失敗：', error);
+    joinError.value = getJoinRoomErrorMessage(error)
     disabledButton.value = false;
   }
+}
+
+async function handleJoinByCode() {
+  const code = normalizeRoomCode(roomCodeInput.value)
+  if (!code) {
+    joinError.value = '請輸入房間碼'
+    return
+  }
+
+  await handleJoinRoom(code)
 }
 
 async function handleReturnRoom(roomId: string) {
@@ -66,6 +81,12 @@ async function handleReturnGame(gameId:string | null){
 <template>
   <main class="py-6">
     <h1>Lobby</h1>
+    <form class="flex gap-2 items-center" @submit.prevent="handleJoinByCode">
+      <label for="room-code-input">房間碼</label>
+      <input id="room-code-input" v-model="roomCodeInput" placeholder="輸入房間碼" autocomplete="off">
+      <button type="submit" class="btn" :disabled="disabledButton">用房間碼加入</button>
+    </form>
+    <p v-if="joinError" role="alert">{{ joinError }}</p>
     <template v-if="myRooms.length > 0">
       <h2>我的房間</h2>
       <ul>
