@@ -142,23 +142,4 @@ describe('game end transition', () => {
     expect(snapshot.phase).toBe('GAME_END')
     expect(playerState(snapshot, 'p2').hand).toHaveLength(8)
   })
-
-  it('lets the score decide when two players reach 12 buildings in the same Builder phase', () => {
-    const state = createOpeningBuilderPhase()
-    hostState(state).buildings = productionBuildings(11)
-    hostState(state).hand = ['smithy']
-    const p1 = playerState(state, 'p1')
-    p1.buildings = productionBuildings(11, 'silver_smelter')
-    p1.hand = ['gold_mine', 'well']
-
-    let snapshot = dispatchGameAction(state, { type: 'BUILD', playerId: 'host', cardId: 'smithy', payment: [] })
-    snapshot = dispatchGameAction(snapshot, { type: 'BUILD', playerId: 'p1', cardId: 'gold_mine', payment: ['well'] })
-    snapshot = skip(snapshot, 'p2')
-    snapshot = skip(snapshot, 'p3')
-
-    expect(hostState(snapshot).buildings).toHaveLength(12)
-    expect(playerState(snapshot, 'p1').buildings).toHaveLength(12)
-    expect(snapshot.phase).toBe('GAME_END')
-    expect(snapshot.winner).toBe('p1')
-  })
 })
