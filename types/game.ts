@@ -129,6 +129,8 @@ export interface GameLogPayloads {
   TRADE: { playerId: string; buildingIds: string[] }
   COUNCIL: { playerId: string; keptCount: number; discardedCount: number }
   DISCARD: { playerId: string; discardedCount: number }
+  /** A card drawn because of a building the player owns, such as the Carpenter. */
+  BUILDING_DRAW: { playerId: string; buildingId: string; count: number }
   /** Cards each player drew for the goods sold; players who sold nothing are left out. */
   TRADE_SETTLED: { gains: { playerId: string; count: number }[] }
   GAME_END: { winnerPlayerId: string | null }

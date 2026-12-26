@@ -40,6 +40,8 @@ export function formatLogEntry(entry: GameLogEntry, players: readonly LogPlayer[
       return `${name(entry.payload.playerId)} 從 ${entry.payload.keptCount + entry.payload.discardedCount} 張中保留 ${entry.payload.keptCount} 張`
     case 'DISCARD':
       return `${name(entry.payload.playerId)} 超過手牌上限，棄了 ${entry.payload.discardedCount} 張`
+    case 'BUILDING_DRAW':
+      return `${name(entry.payload.playerId)} 的 ${getBuildingName(entry.payload.buildingId)} 發動，抽了 ${entry.payload.count} 張牌`
     case 'TRADE_SETTLED':
       return entry.payload.gains.length === 0
         ? '貿易結算：沒有人賣出貨物'

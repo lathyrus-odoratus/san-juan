@@ -375,6 +375,7 @@ function produce(state: GameSnapshot, action: Extract<GameAction, { type: 'PRODU
 function build(state: GameSnapshot, action: Extract<GameAction, { type: 'BUILD' }>): GameSnapshot {
   const nextState = cloneSnapshot(state)
   const player = requirePlayer(nextState, action.playerId)
+  const drawBuildingIds = getBuildDrawBuildingIds(state, action)
   removeCardsFromHand(player, [action.cardId, ...action.payment])
   player.buildings.push(action.cardId)
 
@@ -385,6 +386,7 @@ function build(state: GameSnapshot, action: Extract<GameAction, { type: 'BUILD' 
   }
 
   nextState.discardState.push(...action.payment)
+  player.hand.push(...drawCards(nextState, drawBuildingIds.length))
   return completeRoleAction(nextState, action.playerId)
 }
 
@@ -560,8 +562,58 @@ function canBuild(state: GameSnapshot, action: Extract<GameAction, { type: 'BUIL
     return false
   }
 
-  const cost = Math.max(card.cost - getRoleLimit(state, action.playerId, 0, 1), 0)
+  const cost = getBuildCost(action.cardId, player.buildings, getRoleLimit(state, action.playerId, 0, 1) === 1)
   return action.payment.length === cost && hasCardsForPayment(player.hand, action.cardId, action.payment)
+}
+
+/**
+ * The number of cards a player pays to build a card: its cost, less 1 for the Builder privilege,
+ * 1 for an owned Smithy (production buildings) and 1 for an owned Quarry (city buildings), never below 0.
+ *
+ * @param cardId The building to build.
+ * @param ownedBuildingIds The player's buildings before this build; one built in the same phase does not count yet.
+ * @param isPrivileged Whether the player chose the Builder role.
+ * @returns The payment size the server accepts; 0 for an unknown card.
+ */
+export function getBuildCost(cardId: string, ownedBuildingIds: readonly string[], isPrivileged: boolean): number {
+  const card = getBuildingCard(cardId)
+  if (!card) {
+    return 0
+  }
+
+  const privilegeDiscount = isPrivileged ? 1 : 0
+  const smithyDiscount = card.category === 'production' && ownedBuildingIds.includes('smithy') ? 1 : 0
+  const quarryDiscount = card.category === 'city' && ownedBuildingIds.includes('quarry') ? 1 : 0
+  return Math.max(card.cost - privilegeDiscount - smithyDiscount - quarryDiscount, 0)
+}
+
+/**
+ * The buildings that each draw the builder 1 card after a build, in drawing order: the Carpenter
+ * after a city building, then the Poor House when the hand is down to 0 or 1 cards.
+ * Only buildings owned before this build count.
+ *
+ * @param state The game before the build.
+ * @param action A legal build.
+ * @returns Building ids, one per card drawn; empty when no effect applies.
+ */
+export function getBuildDrawBuildingIds(state: GameSnapshot, action: Extract<GameAction, { type: 'BUILD' }>): string[] {
+  const player = findPlayer(state, action.playerId)
+  const card = getBuildingCard(action.cardId)
+  if (!player || !card) {
+    return []
+  }
+
+  const drawBuildingIds: string[] = []
+  if (card.category === 'city' && player.buildings.includes('carpenter')) {
+    drawBuildingIds.push('carpenter')
+  }
+
+  const handCountAfterBuild = player.hand.length - 1 - action.payment.length + drawBuildingIds.length
+  if (player.buildings.includes('poor_house') && handCountAfterBuild <= 1) {
+    drawBuildingIds.push('poor_house')
+  }
+
+  return drawBuildingIds
 }
 
 /**
