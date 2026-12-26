@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import GameActionLayer from '~~/app/components/game/GameActionLayer.vue'
+import GameDisconnectOverlay from '~~/app/components/game/GameDisconnectOverlay.vue'
 import GameResultDialog from '~~/app/components/game/GameResultDialog.vue'
 import GameTable from '~~/app/components/game/GameTable.vue'
 import { useGame } from '~~/app/composables/useGame'
@@ -20,7 +21,7 @@ const persistence = usePersistence()
 
 const gameId = computed(() => route.params.id as string)
 const game = useGame(gameId)
-const { snapshot, log, result, loadError, actionError, isLoading } = game
+const { snapshot, log, result, loadError, actionError, isLoading, isDisconnected } = game
 const viewerId = computed(() => player.value?.playerId ?? '')
 const isLeaveConfirmOpen = ref(false)
 const isSettingsOpen = ref(false)
@@ -141,6 +142,8 @@ onMounted(() => {
       <GameResultDialog
         v-if="result && result.isGameOver && isResultOpen" :result="result"
         @close="isResultOpen = false" @leave="router.push('/lobby')" />
+
+      <GameDisconnectOverlay v-if="isDisconnected" @reconnect="game.reconnect" @leave="router.push('/lobby')" />
     </template>
 
     <p v-if="actionError" class="game-table-page__toast" role="alert">

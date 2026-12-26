@@ -30,7 +30,9 @@ const game = {
   loadError: ref<GameLoadError | null>(null),
   actionError: ref<string | null>(null),
   isLoading: ref(false),
+  isDisconnected: ref(false),
   reload: vi.fn(),
+  reconnect: vi.fn(),
   selectRole: vi.fn(),
   skipAction: vi.fn(),
   build: vi.fn(),
@@ -59,6 +61,8 @@ describe('game page', () => {
     game.loadError.value = null
     game.actionError.value = null
     game.isLoading.value = false
+    game.isDisconnected.value = false
+    game.reconnect.mockReset()
     game.selectRole.mockReset()
   })
 
@@ -188,5 +192,36 @@ describe('game page', () => {
 
     expect(wrapper.text()).toContain('勝者：Alice')
     expect(wrapper.text()).toContain('24 VP')
+  })
+
+  it('covers the table with the disconnect overlay while the connection is down', async () => {
+    const wrapper = mount(GamePage)
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false)
+
+    game.isDisconnected.value = true
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('[role="alertdialog"]').text()).toContain('正在嘗試重新連線，請稍候…')
+  })
+
+  it('reconnects or goes to the lobby from the disconnect overlay', async () => {
+    game.isDisconnected.value = true
+    const wrapper = mount(GamePage)
+
+    await clickButton(wrapper, '手動重連')
+    expect(game.reconnect).toHaveBeenCalledOnce()
+
+    await clickButton(wrapper, '返回大廳')
+    expect(push).toHaveBeenCalledWith('/lobby')
+  })
+
+  it('removes the disconnect overlay once the connection is back', async () => {
+    game.isDisconnected.value = true
+    const wrapper = mount(GamePage)
+
+    game.isDisconnected.value = false
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false)
   })
 })
