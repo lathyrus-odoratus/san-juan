@@ -1,7 +1,7 @@
 import type { GameAction, GameLogEntry, GameLogPayloads, GameLogType, GameResult, GameSnapshot, GameView } from '~~/types/game'
 import type { Room } from '~~/types/room'
 import type { PlayerProfile } from '~~/types/player'
-import { calculateGameResult, dispatchGameAction, useGameEngine } from '~~/app/composables/useGameEngine'
+import { calculateGameResult, dispatchGameAction, getBuildDrawBuildingIds, useGameEngine } from '~~/app/composables/useGameEngine'
 import { createGameView, createPublicActionLog } from '~~/server/utils/playerView'
 
 interface GameRecord {
@@ -127,6 +127,7 @@ export function dispatchGameActionForPlayer(gameId: string, player: PlayerProfil
       updatedAt: now()
     }
     record.log.push(createActionLogEntry(record.snapshot, action))
+    record.log.push(...createBuildingEffectLogEntries(previous, record.snapshot, action))
     record.log.push(...createTransitionLogEntries(previous, record.snapshot))
     games.set(gameId, record)
     return cloneSnapshot(record.snapshot)
@@ -153,6 +154,23 @@ function createActionLogEntry(snapshot: GameSnapshot, action: GameAction): GameL
 
 function createLogEntry<Type extends GameLogType>(snapshot: GameSnapshot, type: Type, payload: GameLogPayloads[Type]): GameLogEntry {
   return { id: createId('log'), gameId: snapshot.gameId, type, createdAt: snapshot.updatedAt, payload } as GameLogEntry
+}
+
+/**
+ * Cards drawn because of the acting player's buildings, one entry per building, in drawing order.
+ *
+ * @param previous The game before the action.
+ * @param next The game after the action.
+ * @param action The action that was just applied.
+ * @returns The entries to append after the action's own entry; empty when no building drew.
+ */
+export function createBuildingEffectLogEntries(previous: GameSnapshot, next: GameSnapshot, action: GameAction): GameLogEntry[] {
+  if (action.type !== 'BUILD') {
+    return []
+  }
+
+  return getBuildDrawBuildingIds(previous, action)
+    .map(buildingId => createLogEntry(next, 'BUILDING_DRAW', { playerId: action.playerId, buildingId, count: 1 }))
 }
 
 /**

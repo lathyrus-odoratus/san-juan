@@ -30,4 +30,10 @@ describe('formatLogEntry', () => {
   ])('writes %s the same way the server used to', (_label, logEntry, sentence) => {
     expect(formatLogEntry(logEntry, players)).toBe(sentence)
   })
+
+  it('writes BUILDING_DRAW with the owner and the building that drew', () => {
+    const logEntry = entry('BUILDING_DRAW', { playerId: 'alice', buildingId: 'carpenter', count: 1 })
+
+    expect(formatLogEntry(logEntry, players)).toBe('Alice 的 木匠廠 Carpenter 發動，抽了 1 張牌')
+  })
 })

@@ -108,7 +108,7 @@ function confirmCouncil(keptSelectorId: string): void {
       v-else-if="prompt.type === 'build'"
       :key="promptKey"
       :hand-card-ids="snapshot.hand"
-      :built-city-card-ids="viewer?.buildings ?? []"
+      :owned-building-ids="viewer?.buildings ?? []"
       :is-privileged="prompt.isPrivileged"
       @cancel="emit('skip')"
       @confirm="emit('build', $event.cardId, $event.payment)"

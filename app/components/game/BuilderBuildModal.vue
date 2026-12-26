@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import buildingsData from '~~/data/cards.buildings.json'
 import CardSelectorModal from './CardSelectorModal.vue'
+import { getBuildCost } from '~~/app/composables/useGameEngine'
 import type { SelectableCard } from './CardSelectorModal.vue'
 
 interface BuildingCard {
@@ -18,7 +19,8 @@ interface BuildingsFile {
 
 const props = defineProps<{
   handCardIds: string[]
-  builtCityCardIds: string[]
+  /** The viewer's buildings: they block duplicate city buildings and give Smithy/Quarry discounts. */
+  ownedBuildingIds: string[]
   isPrivileged: boolean
 }>()
 
@@ -36,13 +38,12 @@ const adjustedCost = computed(() => {
     return 0
   }
 
-  const card = buildingById.get(selectedBuildBaseCardId.value)
-  return Math.max((card?.cost ?? 0) - (props.isPrivileged ? 1 : 0), 0)
+  return getBuildCost(selectedBuildBaseCardId.value, props.ownedBuildingIds, props.isPrivileged)
 })
 const buildCards = computed<SelectableCard[]>(() => props.handCardIds.map((cardId, index) => {
   const card = buildingById.get(cardId)
-  const duplicateCity = card?.category === 'city' && props.builtCityCardIds.includes(cardId)
-  const cost = Math.max((card?.cost ?? 0) - (props.isPrivileged ? 1 : 0), 0)
+  const duplicateCity = card?.category === 'city' && props.ownedBuildingIds.includes(cardId)
+  const cost = getBuildCost(cardId, props.ownedBuildingIds, props.isPrivileged)
   const cannotPay = props.handCardIds.length - 1 < cost
 
   return {
