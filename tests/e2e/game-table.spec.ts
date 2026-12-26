@@ -178,3 +178,26 @@ test('the table is a single column on a phone and every action can be reached', 
   await page.getByRole('button', { name: '放棄' }).click()
   await expect(page.getByRole('button', { name: '放棄' })).toHaveCount(0)
 })
+
+test('a lost connection covers the table until the player reconnects (#60)', async ({ browser }) => {
+  const { host, room, page } = await roomWithWaitingPlayer(browser)
+  await startGame(host, room, page)
+  await expect(page.getByLabel('遊戲桌面')).toBeVisible()
+
+  // Cut the socket only. The poll already waiting on the server still gets one answer, so let a
+  // harmless room update use it up; the next poll fails and the page is disconnected.
+  const disconnected = page.waitForEvent('requestfailed', request => request.url().includes('/socket.io/'))
+  await page.route('**/socket.io/**', route => route.abort())
+  await host.request.put(`/api/rooms/${room.roomId}/ready`, { data: { isReady: true } })
+  await disconnected
+
+  const overlay = page.getByRole('alertdialog', { name: '連線中斷' })
+  await expect(overlay).toBeVisible()
+  await expect(overlay).toContainText('正在嘗試重新連線，請稍候…')
+
+  await page.unroute('**/socket.io/**')
+  await overlay.getByRole('button', { name: '手動重連' }).click()
+
+  await expect(overlay).toHaveCount(0, { timeout: 10000 })
+  await expect(page.getByLabel('遊戲桌面')).toBeVisible()
+})
