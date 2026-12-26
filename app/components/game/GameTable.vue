@@ -115,7 +115,7 @@ function getCardDetail(cardId: string): string {
         </p>
       </div>
 
-      <div class="building-row" aria-label="自己的建築">
+      <TransitionGroup tag="div" name="card-built" class="building-row" aria-label="自己的建築">
         <article
           v-for="slot in ownSlots"
           :key="slot.slotKey"
@@ -126,7 +126,7 @@ function getCardDetail(cardId: string): string {
           <span v-if="buildingTextMode === 'detailed'">{{ getCardDetail(slot.cardId) }}</span>
           <em v-if="slot.hasGood">有貨物</em>
         </article>
-      </div>
+      </TransitionGroup>
 
       <div class="hand-row" aria-label="自己的手牌">
         <article
@@ -284,6 +284,34 @@ function getCardDetail(cardId: string): string {
 .self-panel--active {
   border-color: #c9783f;
   box-shadow: 0 0 0 3px rgb(201 120 63 / 18%), 0 12px 28px rgb(23 32 27 / 8%);
+  animation: your-turn 1.2s ease-out 2;
+}
+
+/* Box shadow only, so the pulse never moves the layout. */
+@keyframes your-turn {
+  50% {
+    box-shadow: 0 0 0 8px rgb(201 120 63 / 32%), 0 12px 28px rgb(23 32 27 / 8%);
+  }
+}
+
+/* A building just built fades and scales in; nothing waits for it. */
+.card-built-enter-active {
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+.card-built-enter-from {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .self-panel--active {
+    animation: none;
+  }
+
+  .card-built-enter-active {
+    transition: none;
+  }
 }
 
 .self-panel__identity {

@@ -248,11 +248,24 @@ function confirmSelection(): void {
   overflow-wrap: anywhere;
   text-align: left;
   cursor: pointer;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
 }
 
+/* Lifted, not resized: transform does not move the cards around it. */
 .selector-card--selected {
   border-color: #c9783f;
-  box-shadow: 0 0 0 3px rgb(201 120 63 / 22%);
+  box-shadow: 0 0 0 3px rgb(201 120 63 / 22%), 0 8px 16px rgb(23 32 27 / 14%);
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selector-card {
+    transition: none;
+  }
+
+  .selector-card--selected {
+    transform: none;
+  }
 }
 
 .selector-card--disabled {
