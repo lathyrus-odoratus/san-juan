@@ -176,14 +176,14 @@ describe('gameSocketServer room events', () => {
     })
   })
 
-  it('logs actions with the player name', () => {
+  it('logs actions with the acting player id', () => {
     const snapshot = createGameForRoom(createStartedRoom())
     resolveSelectRole(player('host'), snapshot.gameId, 'Builder')
 
     const result = resolveGameAction(player('host'), snapshot.gameId, playerId => ({ type: 'SKIP_ACTION', playerId }))
 
     expect(result.type).toBe('action_performed')
-    expect(getGameLog(snapshot.gameId, player('host')).at(-1)?.message).toBe('player-host 跳過')
+    expect(getGameLog(snapshot.gameId, player('host')).at(-1)).toMatchObject({ type: 'SKIP_ACTION', payload: { playerId: 'host' } })
   })
 
   it('rejects actions from players who are not logged in', () => {

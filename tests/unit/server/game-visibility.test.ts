@@ -150,7 +150,7 @@ describe('game log', () => {
     for (const viewerId of PLAYER_IDS) {
       const log = getGameLog(gameId, player(viewerId))
       expect(cardIdsIn(log)).toEqual([])
-      expect(log.at(-1)).toMatchObject({ type: 'COUNCIL', message: 'player-host 從 5 張中保留 1 張' })
+      expect(log.at(-1)).toMatchObject({ type: 'COUNCIL', payload: { playerId: 'host', keptCount: 1, discardedCount: 4 } })
     }
   })
 
@@ -159,8 +159,7 @@ describe('game log', () => {
     act(gameId, { type: 'BUILD', playerId: 'host', cardId, payment })
 
     const entry = getGameLog(gameId, player('p1')).at(-1)!
-    expect(entry.type).toBe('BUILD')
-    expect(entry.message).toContain(`支付 ${payment.length} 張`)
+    expect(entry).toMatchObject({ type: 'BUILD', payload: { playerId: 'host', cardId, paymentCount: payment.length } })
     expect(cardIdsIn(entry)).toEqual([cardId])
   })
 
@@ -172,7 +171,7 @@ describe('game log', () => {
     act(gameId, { type: 'DISCARD', playerId: discarder.profile.playerId, cardIds })
 
     const entry = getGameLog(gameId, player('p3')).find(logged => logged.type === 'DISCARD')!
-    expect(entry.message).toContain(`棄了 ${cardIds.length} 張`)
+    expect(entry.payload).toEqual({ playerId: discarder.profile.playerId, discardedCount: cardIds.length })
     expect(cardIdsIn(entry)).toEqual([])
   })
 })

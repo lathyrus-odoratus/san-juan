@@ -132,13 +132,26 @@ describe('game page', () => {
 
   it('shows the latest log entry first in the guide', () => {
     game.log.value = [
-      { id: '1', gameId: 'game-123', type: 'SELECT_ROLE', message: 'Alice 選擇了建築師', createdAt: 1 },
-      { id: '2', gameId: 'game-123', type: 'SKIP_ACTION', message: 'Bob 跳過', createdAt: 2 }
+      { id: '1', gameId: 'game-123', type: 'SELECT_ROLE', createdAt: 1, payload: { playerId: 'alice', role: 'Builder' } },
+      { id: '2', gameId: 'game-123', type: 'SKIP_ACTION', createdAt: 2, payload: { playerId: 'bob' } }
     ]
     const wrapper = mount(GamePage)
     const entries = wrapper.get('[aria-label="遊戲指引"]').findAll('li').map(item => item.text())
 
     expect(entries).toEqual(['輪到 You 選擇職業', 'Bob 跳過', 'Alice 選擇了建築師'])
+  })
+
+  it('leaves out log entries of a type it does not know and shows the rest', () => {
+    // #51: a log type the page has no sentence for must not break the page.
+    const unknownEntry = { id: '2', gameId: 'game-123', type: 'LIBRARY_USED', createdAt: 2, payload: { playerId: 'bob' } }
+    game.log.value = [
+      { id: '1', gameId: 'game-123', type: 'SELECT_ROLE', createdAt: 1, payload: { playerId: 'alice', role: 'Builder' } },
+      unknownEntry as unknown as GameLogEntry
+    ]
+    const wrapper = mount(GamePage)
+    const entries = wrapper.get('[aria-label="遊戲指引"]').findAll('li').map(item => item.text())
+
+    expect(entries).toEqual(['輪到 You 選擇職業', 'Alice 選擇了建築師'])
   })
 
   it('shows server errors to the player', () => {

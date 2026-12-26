@@ -61,7 +61,7 @@
 |------|------|------|
 | GET | `/api/games/:gameId/state` | 取得本人看得到的遊戲狀態 `GameView`（斷線重連用，內容與 `server:game_state_updated` 相同）|
 | GET | `/api/games/:gameId/result` | 取得終局結果與分數 |
-| GET | `/api/games/:gameId/log` | 取得行動記錄；付款、保留、棄掉的牌只有張數，不含是哪張牌 |
+| GET | `/api/games/:gameId/log` | 取得行動記錄 `GameLogEntry[]`：每筆是 `type` 加上該類型的 `payload`（玩家用 `playerId`），不含句子，由前端組成；付款、保留、棄掉的牌只有張數，不含是哪張牌。各類型的欄位見 `types/game.ts` 的 `GameLogPayloads` |
 
 ### 維運（Ops）
 

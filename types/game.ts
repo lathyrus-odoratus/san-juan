@@ -115,14 +115,37 @@ export interface GameView {
   updatedAt: number
 }
 
-export interface GameLogEntry {
-  id: string
-  gameId: string
-  type: string
-  message: string
-  createdAt: number
-  payload?: Record<string, unknown>
+/**
+ * What a log entry records, keyed by `type`. Only public information: hidden cards are
+ * counts, and players are ids. The client turns each one into a sentence.
+ */
+export interface GameLogPayloads {
+  GAME_CREATED: { roomId: string; playerIds: string[]; governorPlayerId: string }
+  SELECT_ROLE: { playerId: string; role: Role }
+  SKIP_ACTION: { playerId: string }
+  PROSPECT: { playerId: string }
+  BUILD: { playerId: string; cardId: string; paymentCount: number }
+  PRODUCE: { playerId: string; buildingIds: string[] }
+  TRADE: { playerId: string; buildingIds: string[] }
+  COUNCIL: { playerId: string; keptCount: number; discardedCount: number }
+  DISCARD: { playerId: string; discardedCount: number }
+  /** Cards each player drew for the goods sold; players who sold nothing are left out. */
+  TRADE_SETTLED: { gains: { playerId: string; count: number }[] }
+  GAME_END: { winnerPlayerId: string | null }
+  ROUND_START: { round: number; governorPlayerId: string }
 }
+
+export type GameLogType = keyof GameLogPayloads
+
+export type GameLogEntry = {
+  [Type in GameLogType]: {
+    id: string
+    gameId: string
+    type: Type
+    createdAt: number
+    payload: GameLogPayloads[Type]
+  }
+}[GameLogType]
 
 export interface GameResultPlayer {
   playerId: string

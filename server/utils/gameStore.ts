@@ -1,9 +1,8 @@
-import type { GameAction, GameLogEntry, GameResult, GameSnapshot, GameView } from '~~/types/game'
+import type { GameAction, GameLogEntry, GameLogPayloads, GameLogType, GameResult, GameSnapshot, GameView } from '~~/types/game'
 import type { Room } from '~~/types/room'
 import type { PlayerProfile } from '~~/types/player'
 import { calculateGameResult, dispatchGameAction, useGameEngine } from '~~/app/composables/useGameEngine'
-import { getBuildingName, ROLE_NAMES_ZH } from '~~/app/utils/gameLabels'
-import { createGameView, createPublicActionPayload } from '~~/server/utils/playerView'
+import { createGameView, createPublicActionLog } from '~~/server/utils/playerView'
 
 interface GameRecord {
   snapshot: GameSnapshot
@@ -45,10 +44,8 @@ function cloneSnapshot(snapshot: GameSnapshot): GameSnapshot {
 }
 
 function cloneLogEntry(entry: GameLogEntry): GameLogEntry {
-  return {
-    ...entry,
-    payload: entry.payload ? { ...entry.payload } : undefined
-  }
+  // Payloads hold only plain data, so a JSON copy shares no arrays with the stored log.
+  return JSON.parse(JSON.stringify(entry)) as GameLogEntry
 }
 
 function requireGameRecord(gameId: string): GameRecord {
@@ -83,17 +80,11 @@ export function createGameForRoom(room: Room): GameSnapshot {
 
   games.set(snapshot.gameId, {
     snapshot,
-    log: [{
-      id: createId('log'),
-      gameId: snapshot.gameId,
-      type: 'GAME_CREATED',
-      message: `遊戲開始，總督：${room.players.find(player => player.playerId === room.hostPlayerId)?.username ?? room.hostPlayerId}`,
-      createdAt: timestamp,
-      payload: {
-        roomId: room.roomId,
-        playerIds: room.players.map(player => player.playerId)
-      }
-    }]
+    log: [createLogEntry(snapshot, 'GAME_CREATED', {
+      roomId: room.roomId,
+      playerIds: room.players.map(player => player.playerId),
+      governorPlayerId: room.hostPlayerId
+    })]
   })
 
   return cloneSnapshot(snapshot)
@@ -156,74 +147,38 @@ export function assertGameAccess(snapshot: GameSnapshot, player: PlayerProfile):
 }
 
 function createActionLogEntry(snapshot: GameSnapshot, action: GameAction): GameLogEntry {
-  return createLogEntry(snapshot, action.type, createActionLogMessage(snapshot, action), createPublicActionPayload(action))
+  const { type, payload } = createPublicActionLog(action)
+  return { id: createId('log'), gameId: snapshot.gameId, type, createdAt: snapshot.updatedAt, payload } as GameLogEntry
 }
 
-function createLogEntry(snapshot: GameSnapshot, type: string, message: string, payload?: Record<string, unknown>): GameLogEntry {
-  return {
-    id: createId('log'),
-    gameId: snapshot.gameId,
-    type,
-    message,
-    createdAt: snapshot.updatedAt,
-    payload
-  }
-}
-
-function getPlayerName(snapshot: GameSnapshot, playerId: string): string {
-  return snapshot.players.find(player => player.profile.playerId === playerId)?.profile.username ?? playerId
-}
-
-function createActionLogMessage(snapshot: GameSnapshot, action: GameAction): string {
-  const name = getPlayerName(snapshot, action.playerId)
-
-  switch (action.type) {
-    case 'SELECT_ROLE':
-      return `${name} 選擇了${ROLE_NAMES_ZH[action.role]}`
-    case 'SKIP_ACTION':
-      return `${name} 跳過`
-    case 'PROSPECT':
-      return `${name} 抽了 1 張牌`
-    case 'BUILD':
-      return `${name} 建造了 ${getBuildingName(action.cardId)}（支付 ${action.payment.length} 張）`
-    case 'PRODUCE':
-      return action.buildingIds.length === 0
-        ? `${name} 沒有生產`
-        : `${name} 生產了 ${action.buildingIds.length} 個貨物：${action.buildingIds.map(getBuildingName).join('、')}`
-    case 'TRADE':
-      return action.buildingIds.length === 0
-        ? `${name} 沒有賣貨物`
-        : `${name} 賣出 ${action.buildingIds.length} 個貨物：${action.buildingIds.map(getBuildingName).join('、')}`
-    case 'COUNCIL':
-      return `${name} 從 ${action.keptCardIds.length + action.discardedCardIds.length} 張中保留 1 張`
-    case 'DISCARD':
-      return `${name} 超過手牌上限，棄了 ${action.cardIds.length} 張`
-  }
+function createLogEntry<Type extends GameLogType>(snapshot: GameSnapshot, type: Type, payload: GameLogPayloads[Type]): GameLogEntry {
+  return { id: createId('log'), gameId: snapshot.gameId, type, createdAt: snapshot.updatedAt, payload } as GameLogEntry
 }
 
 /**
  * Phase-level events that happen as a side effect of an action (trade settlement, new round, game end).
+ *
+ * @param previous The game before the action.
+ * @param next The game after the action.
+ * @returns The entries to append after the action's own entry; empty when no phase-level event happened.
  */
-function createTransitionLogEntries(previous: GameSnapshot, next: GameSnapshot): GameLogEntry[] {
+export function createTransitionLogEntries(previous: GameSnapshot, next: GameSnapshot): GameLogEntry[] {
   const entries: GameLogEntry[] = []
 
   if (previous.turnState.selectedRole === 'Trader' && next.turnState.selectedRole !== 'Trader') {
-    const gains = next.players
-      .map((player) => {
-        const before = previous.players.find(candidate => candidate.profile.playerId === player.profile.playerId)
-        const gained = player.hand.length - (before?.hand.length ?? player.hand.length)
-        return gained > 0 ? `${player.profile.username} +${gained}` : null
-      })
-      .filter(Boolean)
-    entries.push(createLogEntry(next, 'TRADE_SETTLED', gains.length > 0 ? `貿易結算：${gains.join('、')} 張` : '貿易結算：沒有人賣出貨物'))
+    const gains = next.players.flatMap((player) => {
+      const before = previous.players.find(candidate => candidate.profile.playerId === player.profile.playerId)
+      const count = player.hand.length - (before?.hand.length ?? player.hand.length)
+      return count > 0 ? [{ playerId: player.profile.playerId, count }] : []
+    })
+    entries.push(createLogEntry(next, 'TRADE_SETTLED', { gains }))
   }
 
   if (next.phase === 'GAME_END' && previous.phase !== 'GAME_END') {
-    const winner = next.winner ? getPlayerName(next, next.winner) : '無'
-    entries.push(createLogEntry(next, 'GAME_END', `遊戲結束，勝者：${winner}`))
+    entries.push(createLogEntry(next, 'GAME_END', { winnerPlayerId: next.winner }))
   }
   else if (next.turnState.round > previous.turnState.round) {
-    entries.push(createLogEntry(next, 'ROUND_START', `第 ${next.turnState.round} 回合開始，總督：${getPlayerName(next, next.turnState.governorPlayerId)}`))
+    entries.push(createLogEntry(next, 'ROUND_START', { round: next.turnState.round, governorPlayerId: next.turnState.governorPlayerId }))
   }
 
   return entries
