@@ -95,7 +95,11 @@ describe('gameStore', () => {
       expect.objectContaining({
         gameId: snapshot.gameId,
         type: 'GAME_CREATED',
-        message: '遊戲開始，總督：player-host'
+        payload: {
+          roomId: room.roomId,
+          playerIds: room.players.map(roomPlayer => roomPlayer.playerId),
+          governorPlayerId: 'host'
+        }
       })
     ])
   })
@@ -157,7 +161,7 @@ describe('gameStore', () => {
       expect.objectContaining({ type: 'GAME_CREATED' }),
       expect.objectContaining({
         type: 'SELECT_ROLE',
-        message: 'player-host 選擇了建築師'
+        payload: { playerId: 'host', role: 'Builder' }
       })
     ])
   })

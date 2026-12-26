@@ -1,4 +1,4 @@
-import type { GameAction, GameSnapshot, GameView } from '~~/types/game'
+import type { GameAction, GameLogPayloads, GameSnapshot, GameView } from '~~/types/game'
 import { getCouncilCards } from '~~/app/composables/useGameEngine'
 
 /**
@@ -46,28 +46,42 @@ export function createGameView(snapshot: GameSnapshot, viewerId: string): GameVi
 }
 
 /**
- * The part of an action every player may read in the game log: hidden cards become counts.
+ * An action as every player may read it in the game log, keyed by the action's type.
  */
-export function createPublicActionPayload(action: GameAction): Record<string, unknown> {
+export type PublicActionLog = {
+  [Type in GameAction['type']]: { type: Type; payload: GameLogPayloads[Type] }
+}[GameAction['type']]
+
+/**
+ * The part of an action every player may read in the game log: hidden cards become counts.
+ *
+ * @param action The action that was just applied.
+ * @returns The log type and its public payload; it shares no references with the action.
+ */
+export function createPublicActionLog(action: GameAction): PublicActionLog {
   switch (action.type) {
     case 'BUILD':
-      return { type: action.type, playerId: action.playerId, cardId: action.cardId, paymentCount: action.payment.length }
+      return { type: action.type, payload: { playerId: action.playerId, cardId: action.cardId, paymentCount: action.payment.length } }
     case 'COUNCIL':
       return {
         type: action.type,
-        playerId: action.playerId,
-        keptCount: action.keptCardIds.length,
-        discardedCount: action.discardedCardIds.length
+        payload: {
+          playerId: action.playerId,
+          keptCount: action.keptCardIds.length,
+          discardedCount: action.discardedCardIds.length
+        }
       }
     case 'DISCARD':
-      return { type: action.type, playerId: action.playerId, discardedCount: action.cardIds.length }
+      return { type: action.type, payload: { playerId: action.playerId, discardedCount: action.cardIds.length } }
     case 'SELECT_ROLE':
-      return { type: action.type, playerId: action.playerId, role: action.role }
+      return { type: action.type, payload: { playerId: action.playerId, role: action.role } }
     case 'PRODUCE':
+      return { type: action.type, payload: { playerId: action.playerId, buildingIds: [...action.buildingIds] } }
     case 'TRADE':
-      return { type: action.type, playerId: action.playerId, buildingIds: [...action.buildingIds] }
+      return { type: action.type, payload: { playerId: action.playerId, buildingIds: [...action.buildingIds] } }
     case 'SKIP_ACTION':
+      return { type: action.type, payload: { playerId: action.playerId } }
     case 'PROSPECT':
-      return { type: action.type, playerId: action.playerId }
+      return { type: action.type, payload: { playerId: action.playerId } }
   }
 }

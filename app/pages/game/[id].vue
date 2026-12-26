@@ -5,6 +5,7 @@ import GameResultDialog from '~~/app/components/game/GameResultDialog.vue'
 import GameTable from '~~/app/components/game/GameTable.vue'
 import { useGame } from '~~/app/composables/useGame'
 import { createDefaultSettings, PERSISTENCE_KEYS, usePersistence, type PlayerSettings } from '~~/app/composables/usePersistence'
+import { formatLogEntry } from '~~/app/utils/gameLog'
 import { describeTurn } from '~~/app/utils/gameView'
 
 // Game table page: loads the server-authoritative game and routes player choices back to it.
@@ -32,8 +33,11 @@ const guideEntries = computed(() => {
     return []
   }
 
+  const players = snapshot.value.players
+  // Log types this client does not know are left out rather than shown half-formed.
+  const sentences = log.value.map(entry => formatLogEntry(entry, players)).filter(sentence => sentence !== null)
   // Newest first, so the latest move is always visible without scrolling.
-  return [describeTurn(snapshot.value), ...log.value.slice(-12).reverse().map(entry => entry.message)]
+  return [describeTurn(snapshot.value), ...sentences.slice(-12).reverse()]
 })
 const loadErrorMessage = computed(() => {
   switch (loadError.value) {
