@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 // modules/issue-map serves docs/todo/issue-map.html; the page must load without a session.
 test('issue map page is served from docs', async ({ request }) => {
-  const response = await request.get('/issue-map.html')
+  const response = await request.get('/issue-map')
 
   expect(response.status()).toBe(200)
   expect(response.headers()['content-type']).toContain('text/html')
