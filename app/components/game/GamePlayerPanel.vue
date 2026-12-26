@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { getBuildingLabel, ROLE_NAMES_ZH } from '~~/app/utils/gameLabels'
 import { getBuildingSlots } from '~~/app/utils/gameView'
+import { getHandFanCardCount, getHandFanSize } from '~~/app/utils/handFan'
 import type { PlayerView, Role } from '~~/types/game'
 
 // Opponent seat: identity, hand size, and buildings (with goods) — never the hand contents.
@@ -18,6 +19,8 @@ const goodsCount = computed(() => slots.value.filter(slot => slot.hasGood).lengt
 const productionCount = computed(() => slots.value.filter(slot => slot.isProduction).length)
 const hasStatus = computed(() => props.isGovernor || props.isActive || props.selectedRole !== null)
 const initials = computed(() => props.player.profile.username.slice(0, 2).toUpperCase())
+const fanSize = computed(() => getHandFanSize(props.player.handCount))
+const fanCardCount = computed(() => getHandFanCardCount(fanSize.value))
 </script>
 
 <template>
@@ -38,7 +41,11 @@ const initials = computed(() => props.player.profile.username.slice(0, 2).toUppe
       </div>
     </div>
     <div class="player-panel__cards" aria-label="其他玩家手牌張數">
-      <span class="card-back-stack" />
+      <span class="hand-fan" :class="`hand-fan--${fanSize}`" :data-fan-size="fanSize" aria-hidden="true">
+        <span
+          v-for="index in fanCardCount" :key="index" class="hand-fan__card"
+          :style="{ '--fan-offset': index - (fanCardCount + 1) / 2 }" />
+      </span>
       <strong>{{ player.handCount }}</strong>
     </div>
     <div class="player-panel__details" :class="{ 'player-panel__details--always': showDetails }">
@@ -129,28 +136,28 @@ const initials = computed(() => props.player.profile.username.slice(0, 2).toUppe
   gap: 12px;
 }
 
-.card-back-stack {
+/* Fixed size whatever the fan, so the seat never moves when the hand grows or shrinks. */
+.hand-fan {
   position: relative;
   width: 46px;
   height: 34px;
 }
 
-.card-back-stack::before,
-.card-back-stack::after {
+.hand-fan__card {
   position: absolute;
   inset: 0;
   border: 1px solid #315f74;
   border-radius: 5px;
   background: #2f7891;
-  content: "";
+  transform: rotate(calc(var(--fan-offset) * 8deg)) translateX(calc(var(--fan-offset) * 5px));
+  transform-origin: bottom center;
+  transition: transform 200ms ease-out;
 }
 
-.card-back-stack::before {
-  transform: rotate(-8deg) translateX(-5px);
-}
-
-.card-back-stack::after {
-  transform: rotate(7deg) translateX(5px);
+@media (prefers-reduced-motion: reduce) {
+  .hand-fan__card {
+    transition: none;
+  }
 }
 
 /* Hidden info keeps its space, so showing it on hover does not move the layout. */
